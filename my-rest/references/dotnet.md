@@ -23,16 +23,63 @@ through HTTP.
 
 No `[Produces("application/json")]`, no `[ProducesResponseType]`, no
 `ProducesProblem()` / `ProducesValidationProblem()`, no FastEndpoints
-`Produces(...)` / `Description(...)` restatements. The produced type lives
-in the signature (`ActionResult<T>`, `Results<Ok<T>, NotFound>`); the media
+`Produces(...)` / `Description(...)` restatements — on a **plain return
+type**. The produced type lives in the signature (see the return-type
+ladder below); the media
 type is content negotiation's job; error _statuses_ belong to the HTTP RFCs
 and error _bodies_ follow one convention — Problem Details on validation
 errors only, bare statuses everywhere else. Annotating a contract twice
-means the duplicate drifts first. The same for comments: no XML-doc blocks
-restating routes, verbs or status codes — expressive names and typed
-results carry that. Keep only what a signature cannot show: the why.
+means the duplicate drifts first. The same for comments: none at all in
+generated API code — no XML-doc blocks restating routes, verbs or status
+codes, no placement guidance (`// avant MapControllers`): integration
+notes live in the README. Sole tenant of a comment: a *why* no signature
+can show, and only in tooling classes.
 OpenAPI enrichment (`WithName`, tags, summaries) is reserved for what the
 signature genuinely cannot express (link targets for `Location`, grouping).
+Metadata attributes change role — from restatement to the required
+documentation — for every return that is not a plain type: a `Results<>`
+union, a bare `NoContentResult`, an untyped fallback (see the ladder
+below). That is not a license to annotate plain return types.
+
+## Return types: the signature is the documentation
+
+The return type does two jobs at once: it makes the method read like what
+it produces, and — when it is a plain type — it feeds the OpenAPI document
+(status code and response schema) with nothing left to drift. On
+**Controllers**, the plain type is the only return that publishes the
+contract by itself; everything else documents through attributes. The
+ladder, in order of preference:
+
+1. **Plain return type** — `Task<GetProductsResultItem> Get()`. When the
+   endpoint has one success scenario, the response DTO *is* the contract:
+   no `IActionResult`, no wrapper, and the OpenAPI document derives the
+   200 response schema from the return type alone. The one return shape
+   that carries no attributes.
+2. **Typed results — union or single** —
+   `Task<Results<Created<ProductInfo>, NotFound>>` when the endpoint
+   genuinely has several scenarios (a read that can 404, an action that
+   can conflict), or a lone `Task<Created<ProductResponse>>` when one
+   typed outcome says it all (a creation answering `201` + `Location`).
+   Either way the signature stays typed and readable, and each reachable
+   status carries its `[ProducesResponseType]`: on Controllers these
+   returns' statuses do not reach the OpenAPI document by themselves —
+   the type keeps the code honest, the attributes write the contract.
+   Wrapping a single-outcome endpoint in a union is the same noise as an
+   annotation; reach for `Results<>` when there is something to enumerate,
+   not by reflex.
+3. **Untyped fallback** — when no typed return is possible (a bare
+   `IActionResult`), the signature documents nothing; same attribute
+   policy as the union, minus the typing: every reachable status gets its
+   `[ProducesResponseType]`.
+
+The rule is **plain type or explicit metadata** — never neither (a silent
+documentation hole), never both (a duplicate contract that rots). On
+Minimal API the situation inverts: `TypedResults` unions publish their
+branches to the document natively, so attributes stay forbidden there
+(see Minimal API). The domain's Result monad (`FluentResults`, `OneOf`)
+never appears in an HTTP signature — it is mapped to statuses at the edge
+by the centralized error path (see Cross-cutting); a monad on the wire
+publishes its own wrapper shape instead of the response's.
 
 ## Boundary idioms
 
@@ -93,14 +140,23 @@ Conventions:
 
 Rules (why: consistency and predictable contracts):
 
-- Always return `ActionResult<T>` — no naked types, no bare `IActionResult`.
-- One exception to "no metadata": a bare `NoContentResult` return publishes
-  as `200` in the OpenAPI document (ApiExplorer cannot infer 204 from it —
-  verified empirically), so a single
-  `[ProducesResponseType(StatusCodes.Status204NoContent)]` is required there.
-  It carries contract information, it is not restatement.
-- Use the helper methods: `Ok`, `NotFound`, `CreatedAtAction`, `NoContent`,
-  `BadRequest` — they set status codes and `Location` correctly.
+- Return types follow the ladder: `Task<ProductResponse>` for the single
+  success scenario — the only attribute-free return;
+  `Task<Results<Created<ProductResponse>, NotFound>>` when several
+  outcomes must be enumerated — each branch carrying its
+  `[ProducesResponseType]`. `ActionResult<T>` wrapping and bare
+  `IActionResult` are the fallback; same attribute policy, without the
+  typing (see Return types).
+- A bare `NoContentResult` is the classic trap: it publishes as `200` in
+  the OpenAPI document (ApiExplorer cannot infer 204 from it — verified
+  empirically), so it gets its `[ProducesResponseType]` — 204, and every
+  other reachable status beside it (404, 409...). An instance
+  of the rule, not an exception: `NoContentResult` is not a plain type
+  either.
+- Helper methods (`Ok`, `NotFound`, `CreatedAtAction`, `NoContent`,
+  `BadRequest`) belong to the untyped fallback path — typed returns and
+  unions use the `TypedResults` factories, which set status codes and
+  `Location` just as correctly.
 - Constructor injection; no `[FromServices]` on actions.
 - One DTO per operation when fields differ (`ProductCreateDto` ≠
   `ProductUpdateDto` ≠ `ProductResponse`).
@@ -124,8 +180,12 @@ Rules (why: consistency and predictable contracts):
   }
   ```
 
-- Creation returns `CreatedAtAction(nameof(GetById), new { id = product.Id },
-product)` — this produces `201` + `Location`.
+- Creation returns a typed result built with `TypedResults.Created` — a
+  lone `Task<Created<ProductResponse>>` when `201` is the single outcome,
+  a `Results<Created<ProductResponse>, ...>` union when there are several —
+  answering `201` + `Location` with the created resource's URL, each
+  reachable status documented by its `[ProducesResponseType]`
+  (`CreatedAtAction` is the fallback-path equivalent).
 
 ```bash
 dotnet new webapi -n MyApi --use-controllers
@@ -137,21 +197,26 @@ dotnet new webapi -n MyApi --use-controllers
 dotnet new webapi -n MyApi --use-minimal-apis
 ```
 
-- Group per resource with `MapGroup("/api/products")` to factor the route
-  prefix.
-- Return `Results.Ok / NotFound / Created / NoContent / ValidationProblem`.
+- Group per resource with `MapGroup("/api/v1/products")` to factor the
+  route prefix.
+- Prefer typed returns, same ladder as Controllers: the response DTO for a
+  single scenario, `Results<>` unions of `TypedResults` branches
+  (`Results<Created<ProductInfo>, NotFound>`) when there are several. The
+  untyped `Results.Ok`-style factories contribute no response metadata to
+  the OpenAPI document — `TypedResults` does.
 - **Validation is not automatic** — unlike Controllers. Every endpoint that
   receives a body must call the validator explicitly or through a shared
-  filter/extension; on failure return `Results.ValidationProblem(...)`.
+  filter/extension; on failure return
+  `TypedResults.ValidationProblem(...)`.
   Forgetting this is the classic Minimal API hole — wire it once, reuse.
 
   ```csharp
   products.MapPost("/", async (ProductCreateDto dto, IValidator<ProductCreateDto> v, IProductService s) =>
   {
       var result = await v.ValidateAsync(dto);
-      if (!result.IsValid) return Results.ValidationProblem(result.ToDictionary());
+      if (!result.IsValid) return TypedResults.ValidationProblem(result.ToDictionary());
       var product = await s.CreateAsync(dto);
-      return Results.Created($"/api/products/{product.Id}", product);
+      return TypedResults.Created($"/api/v1/products/{product.Id}", product);
   });
   ```
 
@@ -221,10 +286,11 @@ place for error semantics to drift. Result-monad pipelines (`FluentResults` /
 `OneOf`) flow through the same single mapping helper at the edge; keep the
 wire format identical either way.
 
-Body policy: **Problem Details bodies only on validation errors** (400/422
-naming the offending fields). Conflicts, missing resources, auth failures
-and server faults return the bare status code — 409, 404, 401, 500 say
-what happened; details go to logs, never to the wire:
+Body policy: **Problem Details bodies where the client can act** —
+input-validation errors (naming the offending fields) and business
+failures (forbidden transitions, rule violations — 409/422 naming the
+rule). Statuses that speak for themselves stay bare — 401, 403, 404,
+5xx; server-fault details go to logs, never to the wire:
 
 ```csharp
 app.UseExceptionHandler(handlerApp => handlerApp.Run(async context =>

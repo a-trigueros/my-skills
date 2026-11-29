@@ -45,14 +45,19 @@ Concevoir, construire, revoir et tester des API REST. Le code est régi par
   aux frontières, jamais de domaine sérialisé tel quel.
 - **Niveau 2 Richardson pragmatique**, affordances quand le domaine porte un
   workflow explicite, OpenAPI comme substitut permanent à l'hypermedia.
+- **La signature est la documentation** : le type nu (le DTO réponse) publie
+  seul le contrat OpenAPI ; tout autre retour — union `Results<>`,
+  `NoContentResult`, `IActionResult` — porte ses attributs
+  `[ProducesResponseType]` obligatoires, un par scénario.
 - **Par défaut** : préfixe `/api`, versioning, pagination des collections,
   autorisation fermée par défaut, transformation d'erreurs centralisée.
 
 Références : [`http-semantics.md`](my-rest/references/http-semantics.md)
 (verbes, statuts, caching, versioning, erreurs),
 [`dotnet.md`](my-rest/references/dotnet.md) (ASP.NET Core : Controllers /
-Minimal API / FastEndpoints, validation, OpenAPI, tests d'intégration,
-versioning, pagination Gridify).
+Minimal API / FastEndpoints, échelle des retours — type nu ;
+union `Results<>` et fallback avec attributs obligatoires —, validation,
+OpenAPI, tests d'intégration, versioning, pagination Gridify).
 
 ## Installation
 

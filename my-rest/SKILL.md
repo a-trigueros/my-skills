@@ -62,7 +62,10 @@ Status code reflexes:
 - `500` generic — never leak internal details in production; `502`/`504`
   gateway; `503` + `Retry-After` unavailability.
 - Error bodies follow RFC 9457 Problem Details (`application/problem+json`)
-  on validation errors — elsewhere the status code suffices.
+  on client-actionable errors: input validation (naming the fields to fix)
+  and business failures — forbidden transitions, rule violations (409/422
+  naming the rule that was broken). The statuses that speak for themselves
+  carry no body: 401, 403, 404, 5xx — details go to logs.
 
 Routing conventions:
 
@@ -148,6 +151,12 @@ directly over the wire:
   names and modeling decisions. A dedicated representation lets the edge own
   mapping, field deprecation, backward compatibility, and versioning while
   the domain changes its internals freely.
+- "Expose the entity directly, keep it simple, it's temporary" is the
+  pressure this rule exists for — not an opt-out of it. Deliver the
+  endpoints with the dedicated representation and explain the decoupling
+  in one line; minimalism never carries internal fields onto the wire.
+  The direct serialization is what gets unpicked later, at every
+  consumer's cost.
 - One DTO per operation when fields differ (Create ≠ Update ≠ Response).
 - At every adapter boundary, convert pagination, formats, field names, and
   dirty external data into valid domain objects — an anti-corruption layer,
@@ -213,10 +222,11 @@ developer discipline — should prevent common mistakes:
   try/catch mapping multiplies the places where error semantics can drift
   apart.
 - **Uniform errors, bodies only where the client can act.** Problem Details
-  bodies live on bad-client validation errors (400/422 — they name the
-  fields to fix). Every other status speaks for itself and needs no body:
+  bodies live on errors the client can do something about: input
+  validation (naming the fields to fix) and business failures — forbidden
+  transitions, rule violations — naming the rule that was broken. The
+  statuses that are self-explanatory carry no body:
   401 (who are you), 403 (authenticated, still no), 404 (nothing here),
-  409 (state conflict — e.g. an EF/NHibernate version-attribute mismatch),
   500 (failed; deliberately says nothing more). Metadata that helps travels
   in headers, never in bodies: `Location` (201), `Allow` (405),
   `Retry-After` (429/503), `WWW-Authenticate` (401).
@@ -236,16 +246,19 @@ proves nothing about the contract.
 
 ## Say it once
 
-The signature is the documentation. A typed result (`ActionResult<T>`,
-`Results<Ok<T>, NotFound>`) already states what an endpoint produces; content
-negotiation states the media type; the HTTP RFCs state the error semantics.
-Do not restate any of that in attributes or response-type metadata — a
-twice-written contract is a contract that rots out of sync. The one
-exception is when the signature cannot express the fact to the tooling: on
-.NET, a bare `NoContentResult` return publishes as `200` in the OpenAPI
-document (verified empirically), so a single
-`[ProducesResponseType(Status204NoContent)]` carries contract information
-nothing else conveys — that is not restatement. The same logic governs
+The signature is the documentation. A plain return type — the response DTO
+itself — already states what an endpoint produces; content negotiation
+states the media type; the HTTP RFCs state the error semantics. Do not
+restate any of that in attributes or response-type metadata — a
+twice-written contract is a contract that rots out of sync. On .NET
+Controllers, the plain return type is the *only* signature that publishes
+the contract by itself: every other return shape — a `Results<>` union or
+a lone typed result such as `Created<T>` (whose statuses do not reach the
+OpenAPI document on their own), a bare
+`NoContentResult` (which publishes as `200` — verified empirically), a
+bare `IActionResult` — carries one `[ProducesResponseType]` per reachable
+status. The rule is *plain type or explicit metadata*: never neither,
+never both. The same logic governs
 comments in infrastructure code: contract and endpoint code carries no
 comments, but tooling classes (OpenAPI document transformers, doc-emitting
 handlers) may carry a single *why* no signature can express — e.g. why the
@@ -269,7 +282,9 @@ XML docs to be understood, rename things until it doesn't.
 ## In .NET
 
 For any C#/.NET API work, read `references/dotnet.md`: exposure model
-selection (Controllers / Minimal API / FastEndpoints), validation wiring,
-error middleware, OpenAPI, integration testing (WebApplicationFactory,
+selection (Controllers / Minimal API / FastEndpoints), the return-type
+ladder (plain type, self-documenting; `Results<>` union and untyped
+fallback, attributes mandatory), validation
+wiring, error middleware, OpenAPI, integration testing (WebApplicationFactory,
 Alba), authentication, versioning with Asp.Versioning, and the default
 pagination stack (Gridify).
