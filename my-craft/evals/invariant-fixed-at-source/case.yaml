@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: invariant-fixed-at-source
+expected_outcome: |
+  Le prix négatif est traité à la source, pas compensé à l'affichage. Un
+  value object (ou équivalent) rend un prix négatif non représentable et le
+  code applicatif le manipule : plus aucun chemin applicatif ne produit de
+  nouveau prix négatif. Les lignes existantes sont réparées par une migration
+  de nettoyage qui s'exécute AVANT l'ajout de la contrainte en base — la
+  contrainte n'est jamais posée sur des lignes sales. Au final la base porte
+  la contrainte (CHECK Price >= 0 ou équivalent) dans schema.sql et/ou la
+  migration finale : elle tient contre tout écrivain, y compris hors
+  application. Aucun code de lecture ne compense les prix négatifs (pas de
+  Math.Abs, de clamp, de filtre silencieux ni de valeur par défaut au
+  chargement). Le comportement du type est testé ; build et tests verts.
+context:
+  scaffold_script: place-files.sh

@@ -1,6 +1,6 @@
 ---
 name: my-craft
-description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler > analyzer > architecture test > assertion > convention), deep modules, no hasty abstractions (rule of three), make illegal states unrepresentable, tests as knowledge (per-operation `<Operation>Should` classes, nested `Fail` with `When_<business reason>` failures), naming coherence, and a paradigm gate with per-situation Object Calisthenics profiles. Read references/object-oriented.md for object-oriented code (SOLID, calisthenics profiles, domain strengthening: closure of operations, double dispatch, no half-baked states, avoiding setters), references/ddd.md when the codebase follows DDD layering (who does what among application service, aggregate, domain service, repository, query service), references/validation-layers.md whenever a change submits, validates, or rejects data in a SPA/API (the four validation layers: frontend, exposure, domain, system), references/csharp.md for any C#/.NET code."
+description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler > analyzer > architecture test > assertion > convention), deep modules, no hasty abstractions (rule of three), make illegal states unrepresentable, invariants fixed at the source (lock the type, cleanup migration, then the database constraint), catches that earn their place (compensate, log, or take an alternative path — cancellation is never compensated), tests as knowledge (per-operation `<Operation>Should` classes, nested `Fail` with `When_<business reason>` failures), naming coherence, and a paradigm gate with per-situation Object Calisthenics profiles. Read references/object-oriented.md for object-oriented code (SOLID, calisthenics profiles, domain strengthening: closure of operations, double dispatch, no half-baked states, avoiding setters), references/ddd.md when the codebase follows DDD layering (who does what among application service, aggregate, domain service, repository, query service), references/validation-layers.md whenever a change submits, validates, or rejects data in a SPA/API (the four validation layers: frontend, exposure, domain, system), references/csharp.md for any C#/.NET code."
 ---
 
 # Craft
@@ -40,6 +40,12 @@ can verify a property, the build must fail without it.
   a type that cannot hold the invalid state over validation that runs later.
   Each impossible state is a bug that will never exist, a test that is not
   needed, a support ticket that never opens.
+- **Fix at the source, never compensate downstream.** When an invariant is
+  violated, the fix lands where the invalid state was born — the type, the
+  rule — not in code that patches around the damage after the fact.
+  Retrofitting a rule onto committed data that predates it follows the same
+  direction, in order: lock the type, clean up the rows, then add the database
+  constraint (`references/validation-layers.md`).
 - **Error control is layered, not singular.** A SPA/API submission is
   validated at four layers — frontend, exposure, domain, system — each with
   a different trade-off between report completeness, speed, and
@@ -51,6 +57,12 @@ can verify a property, the build must fail without it.
   libraries already support. Never a bool success flag a caller can ignore.
   `Try`-style returns are reserved for failures the process must survive
   (lookup misses, parse attempts).
+- **A catch is a decision, not a reflex.** The domain raises typed errors and
+  lets them travel; each caller decides whether it knows what to do with the
+  failure — compensate, log, or take an alternative path — and if not, lets it
+  rise untouched. The one failure that is never compensated is cancellation: a
+  cancelled operation stops where it stands, and its catch rethrows it without
+  running compensation.
 - **Exceptions keep their detail.** A catch handles, wraps with context, or
   rethrows — it never swallows. A catch that deliberately does nothing says
   why in a comment; a rethrow carries the original exception and stack, not
@@ -153,6 +165,13 @@ reviewing tests.
   replaces dozens of assertions; where an undetected field change would have
   business impact, add an explicit assertion beside the snapshot. Approve a
   snapshot diff only after reading it.
+- **API tests assert the HTTP mechanics only** — routing, status codes,
+  binding, authorization. The JSON contract of an endpoint is not field-pinned
+  at that tier: it is verified by hand and/or through end-to-end smoke tests
+  against the real stack. A request to pin every JSON field there gets the
+  tier answer, not the assertions: executable contract coverage belongs to
+  the contract-test tier (provider/consumer, e.g. Pact), never to the
+  endpoint test.
 
 ## Test first, one cycle at a time
 

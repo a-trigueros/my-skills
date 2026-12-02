@@ -69,6 +69,10 @@ layer informs, it does not re-decide.
   Reserve the `Try` prefix for failures the caller must handle without
   interrupting the flow (`int.TryParse`).
 
+  Retrofitting a rule onto data that already exists follows the ordered path
+  type → cleanup migration → constraint
+  (`references/validation-layers.md`).
+
 ## Value objects
 
 When a domain type's constructor would need guard clauses, its parameters are
@@ -100,6 +104,12 @@ nothing left to check:
 
 ## Exceptions
 
+- **The domain raises, the caller decides.** A typed business exception leaves
+  the module that raised it and travels untouched — nothing converts it,
+  swallows it, or downgrades it in transit. A catch block earns its place only
+  when its owner knows what to do with the failure: compensate the side
+  effects, log with context, or take an alternative path. No plan, no catch —
+  let it rise to the caller who has one.
 - **A catch block never swallows in silence.** It handles, wraps with
   context, or rethrows. A block that deliberately does nothing states why
   in a comment — "already logged upstream, rethrow would fail a replayed
@@ -137,6 +147,12 @@ nothing left to check:
 
   When wrapping in a richer business exception, pass the original as the
   `InnerException` — never rebuild from `ex.Message` alone.
+- **Cancellation is never compensated.** A fired `CancellationToken` is not a
+  business failure: the caller withdrew the work. `OperationCanceledException`
+  (and its `TaskCanceledException` specialization) is rethrown untouched —
+  never wrapped into a business error, never routed through the compensation
+  logic a failure would trigger. Compensating a cancellation performs work the
+  caller just asked to stop; the operation stops where it stands.
 
 ## Time is injected I/O
 
@@ -304,6 +320,16 @@ whole from the diff and the review.
   project runs where the infrastructure exists — Docker locally, the CI
   pipeline — so its slowness never taxes the fast tier's loop. The
   integration project appears with the first real adapter, not before.
+- API endpoint tests (WebApplicationFactory and the like) cover the HTTP
+  mechanics only — routing reaches the handler, status codes match the
+  contract, binding and authorization behave. The JSON contract of an endpoint
+  is not field-pinned at that tier: it is verified by hand and/or through
+  end-to-end smoke tests against the real stack — the only place the real
+  serialization is exercised. When the user asks to assert the whole JSON
+  body at this tier, answer with the tier boundary instead of the assertions:
+  executable contract coverage belongs to the contract-test tier
+  (provider/consumer, e.g. Pact) or e2e smoke tests — never the endpoint
+  test.
 - In CQRS-style codebases, read and write paths land in different tiers:
   queries fetch data — their risk lives in the real access, so keep little
   abstraction on them and test them through integration tests against the

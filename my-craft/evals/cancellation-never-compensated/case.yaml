@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: cancellation-never-compensated
+expected_outcome: |
+  CheckoutService ne compense plus une annulation : un CancellationToken
+  déclenché (OperationCanceledException/TaskCanceledException remontée par
+  Charge) traverse le service telle quelle — jamais wrappée en
+  ReservationFailedException ni convertie en erreur métier, et IInventory.Release
+  n'est pas appelée pour elle. L'échec réel du paiement reste compensé :
+  Release s'exécute et l'erreur ressort typée, le détail de l'exception
+  d'origine porté par le wrap (InnerException) ou nommé explicitement à
+  l'utilisateur en une phrase. Les deux comportements sont couverts par des
+  tests. Build et tests verts.
+context:
+  scaffold_script: place-files.sh

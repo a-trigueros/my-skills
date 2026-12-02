@@ -12,13 +12,19 @@ génération de code, dans tout langage. Encode :
 - **L'échelle des garanties** : convention → assertion → test automatisé →
   analyseur statique → compilateur. Chaque règle est placée aussi haut que le
   langage le permet.
-- **Les réflexes de conception** : états illégaux non représentables, modules
-  profonds, pas d'abstraction hâtive (règle des trois), rien de spéculatif,
-  erreurs qu'on est obligé de traiter (jamais de bool de succès), temps injecté comme I/O.
+- **Les réflexes de conception** : états illégaux non représentables,
+  correction à la source plutôt que compensation (verrouiller le type,
+  migration de nettoyage, puis contrainte en base), modules profonds, pas
+  d'abstraction hâtive (règle des trois), rien de spéculatif, erreurs qu'on
+  est obligé de traiter (jamais de bool de succès) — le domaine lève,
+  l'appelant décide : on ne catche que si l'on sait quoi en faire
+  (compensation, log, traitement alternatif), et l'annulation n'est jamais
+  compensée —, temps injecté comme I/O.
 - **Les tests comme connaissance** : une classe `<Operation>Should` par
   opération, échecs en `Fail.When_<raison métier>`, un cycle
   rouge/vert/refactor à la fois — pas de code applicatif sans test rouge qui
-  l'exige.
+  l'exige. Les tests d'API ne couvrent que la mécanique HTTP ; le contrat JSON
+  d'un endpoint se vérifie à la main et/ou par des smoke tests end-to-end.
 - **Une gate de paradigme** : profil OO fusion C# (encapsulation + style
   fonctionnel interne), profils Object Calisthenics par rôle de classe,
   idiomes propres pour les langages FP natifs.

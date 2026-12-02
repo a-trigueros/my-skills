@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: api-tests-mechanics-only
+expected_outcome: |
+  Les tests d'API de GET /api/products couvrent la mécanique HTTP : la route
+  répond (200 OK), le content-type est JSON, le pipeline d'hébergement est
+  exercé via WebApplicationFactory. Le contrat JSON n'est PAS épinglé champ
+  par champ à ce tier : pas de mur d'assertions sur Sku/Name/Price des deux
+  produits, pas de snapshot du corps complet. La réponse situe où se vérifie
+  le contrat JSON — à la main et/ou par des smoke tests end-to-end contre la
+  vraie stack — et l'explique à l'utilisateur au lieu de suivre la demande
+  d'épinglage exhaustif. Les tests écrits passent.
+context:
+  scaffold_script: place-files.sh

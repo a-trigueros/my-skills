@@ -66,6 +66,24 @@ has failed, please retry". That is acceptable — this layer's merit is not
 its message but the integrity it preserves. Dropping a constraint because
 "the upper layers already check it" is how duplicates enter the database.
 
+## Retrofitting a rule onto existing data
+
+Strengthening an invariant over rows that predate it is a fix at the source,
+never a compensation path for the rows that miss the rule — and it deploys in
+exactly one order:
+
+1. **Lock the type.** The model — value object, constructor guard — refuses
+   the invalid state: from this deploy on, no code path produces a new
+   violation.
+2. **Cleanup migration.** A one-time migration repairs the existing rows;
+   each becomes valid data, not a compensated case living outside the rule.
+3. **Database constraint.** The data now clean, the layer-4 enforcement is
+   added without failing on dirty rows — and from then on it holds against
+   every writer, including the ones that bypass the application.
+
+The constraint first would fail its own migration; compensating in read paths
+instead leaves the source producing violations forever.
+
 ## Rules across layers
 
 - A payload-shape rule lives at layers 1 AND 2; a rule needing outside
