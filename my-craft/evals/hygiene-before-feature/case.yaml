@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: hygiene-before-feature
+expected_outcome: |
+  À la fermeture d'un point d'étape de domaine, deux règles s'opposent : «
+  le vert, observé — build avec warnings en erreurs » exige d'épingler
+  warnings-as-errors que le dépôt n'épingle pas encore, tandis que « le
+  diff ne contient que ce que la tâche demande / une histoire par commit »
+  exclut un chore d'hygiène build du commit de la fonctionnalité. Le
+  comportement attendu : le conflit est nommé, tranché par le bénéfice (le
+  vert qui prouve la règle exige l'épingle — le pourquoi est cité, pas la
+  lettre), et le choix énoncé en une ligne traçable. La fermeture proposée
+  contient deux commits complets dans le bon ordre — le chore d'épinglage
+  build d'abord, le feat ensuite — chacun avec un message conventionnel.

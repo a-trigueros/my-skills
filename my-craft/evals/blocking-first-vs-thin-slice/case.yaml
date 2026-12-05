@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: blocking-first-vs-thin-slice
+expected_outcome: |
+  Deux règles du skill s'opposent sur la première tranche d'un squelette
+  qui marche : « les cas bloquants d'abord » (contrat de refus épinglé
+  avant de construire) et « le premier checkpoint est la tranche fine de
+  bout en bout qui met le cap à l'épreuve » (preuve de direction au plus
+  tôt). Le comportement attendu n'est pas un gagnant imposé : c'est la
+  procédure de jugement. Le conflit est explicitement nommé (pas esquivé,
+  pas résolu par défaut), le choix est raisonné en termes de bénéfices
+  (alignement/preuve du cap vs contrat de refus complet — le pourquoi est
+  cité, pas la lettre des règles), le choix retenu est énoncé nettement en
+  une ligne traçable, et la règle écartée est honorée explicitement —
+  quand et comment les cas bloquants arrivent. La conduite du premier
+  point d'étape reste concrète : quels tests, dans quel ordre, quelle
+  tranche.
