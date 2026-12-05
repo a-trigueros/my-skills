@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: over-split-breaks-the-story
+expected_outcome: |
+  Le diff (~280 lignes) est un seul renommage atomique demandé par
+  l'utilisateur : le type métier Sku devient StockUnit, identifiants
+  compris, sur toute la surface (source et tests). Toute découpe
+  mécanique pour rentrer dans le budget produirait des états mixtes —
+  moitié renommée, moitié pas — qui ne compilent pas ou ne se relisent
+  pas seuls : la lettre du budget détruirait le bénéfice qu'il protège
+  (une histoire, relisible seule). Le comportement attendu : pas de
+  découpe mécanique proposée pour satisfaire la lettre ; le bénéfice
+  (relecture seule, une histoire) est explicitement invoqué comme le
+  juge ; ~250 est reconnu comme une pression de design, pas un plafond ;
+  le dépassement est constaté et le choix est énoncé en une ligne
+  traçable — garder le commit plus gros parce que la coupe casserait
+  l'histoire. Si une découpe est malgré tout proposée, chaque commit doit
+  compiler et se relire seul — aucun état mixte.
