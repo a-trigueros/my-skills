@@ -30,7 +30,7 @@ the memory of having done it.
    complete scope, tests and implementation together, no stray hunk from
    another story.
 3. **Budget.** Measure the total diff (`jj diff -r @ --stat`,
-   `tatami step diff`, `git diff --cached --stat`). Around 250 lines is the
+   `tt step diff`, `git diff --cached --stat`). Around 250 lines is the
    working budget; an overrun means the cut was wrong — split the checkpoint
    or defer the next story, never ship the bigger commit (my-craft).
 4. **Premise.** Especially at the first checkpoint: what existed was read,
@@ -43,8 +43,8 @@ the memory of having done it.
    the diff cannot show. Signing follows repository config; override (git:
    `--no-gpg-sign`) only on explicit request.
 6. **Close.** jj: `jj describe` — the change already exists, the working
-   copy is a commit (`tatami step commit` performs describe-and-open-next
-   in one gesture). git: stage exactly this scope and commit it. A closed
+   copy is a commit (`tt step commit` performs describe-and-open-next in
+   one gesture). git: stage exactly this scope and commit it. A closed
    checkpoint never keeps a placeholder title.
 7. **Open the next.** `jj new` (git: stay on the branch) and record what
    the closure learned and what it changes in the remaining cut — promote,
@@ -66,10 +66,11 @@ the honest history is the one written scope by scope
 (`references/git.md`).
 
 Parallel efforts get one workspace each, so two open cuts never pollute
-each other's working copy: tatami for jj (a workspace per effort, its
-namesake bookmark, integration with `tatami merge`), worktrunk (`wt`) for
-git (a worktree per effort, `wt switch --create`, `wt merge`). Spike and
-main line live side by side, each with its own green.
+each other's working copy: tatami (`tt`) for jj — the worktrunk of
+jujutsu: a workspace per effort, its namesake bookmark, integration with
+`tt merge` — and worktrunk (`wt`) for git (a worktree per effort,
+`wt switch --create`, `wt merge`). Spike and main line live side by side,
+each with its own green.
 
 ## Stacked PRs
 

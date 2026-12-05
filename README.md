@@ -82,10 +82,11 @@ Mécanique d'application de la discipline des points d'étape (régie par
 budget mesuré, prémisse vérifiée contre le code épinglé, message — la
 mécanique jj-first (describe/split/squash, rework sans honte) avec fallback
 git, et les stacked PRs : une branche par point d'étape, une PR par
-checkpoint, fusionnées de bas en haut. Outillage : tatami (workspaces jj,
-un chantier par workspace), ryu (stacked PRs jj, GitHub & GitLab),
-worktrunk (worktrees git) ; les stacks git restent manuelles en gh —
-aucun outil n'existe, on n'en invente pas.
+checkpoint, fusionnées de bas en haut. Outillage : tatami — `tt`, le
+worktrunk de jujutsu (un chantier par workspace, un bookmark homonyme) ;
+jj-ryu — commande `ryu` (stacked PRs jj, GitHub & GitLab) ; worktrunk —
+`wt` (worktrees git). Les stacks git restent manuelles en gh — aucun
+outil n'existe, on n'en invente pas.
 
 Références : [`jujutsu.md`](my-commits/references/jujutsu.md) (mécanique
 jj 0.48), [`git.md`](my-commits/references/git.md) (fallback git, gh,

@@ -35,24 +35,33 @@ that is the tool's job. History is a draft until pushed; the honest final
 history is a re-cut history, and `jj` makes re-cutting ordinary instead of
  shameful.
 
-## Workspaces: tatami
+## Workspaces: tatami (`tt`)
 
-One effort per workspace — each workspace has its own working copy and its
-namesake bookmark, so parallel cuts (spike, main line, a review fix) never
-share a `@`.
+Tatami is the worktrunk of jujutsu — one workspace per effort, each paired
+with its namesake bookmark, created under `.wt/<name>` by default, so
+parallel cuts (spike, main line, a review fix) never share a `@`. The `tt`
+shell wrapper (installed with `tatami config shell init zsh|bash`)
+performs the directory switch for `switch`/`merge` and passes everything
+else through; outside an interactive shell, `tatami <command>` is
+equivalent.
 
-- `tatami list` — workspaces and their working-copy status.
-- `tatami switch <name>` — resolve the target workspace (the shell wrapper
-  performs the cd; `tatami config` sets it up).
-- `tatami step commit` — the closure gesture in one step: describe the
-  working copy, start a new empty change.
-- `tatami step diff` — the budget measurement.
-- `tatami step push` — push the workspace's namesake bookmark.
-- `tatami rebase <bookmark>` — re-parent this workspace's commits onto the
-  target; `tatami merge <bookmark>` — integrate into it (rebase if
-  diverged, then fast-forward).
-- `tatami step prune` — remove workspaces whose commits are fully
-  integrated; `tatami remove` — forget one and trash its directory.
+- `tt list` — workspaces and their jj status.
+- `tt switch -c <effort>` — create the workspace and its bookmark, and
+  move there; `tt switch <effort>` to go to one, `tt switch -` to toggle
+  back.
+- `tt step commit` — the closure gesture in one step: describe the working
+  copy, start a new empty change.
+- `tt step diff` — the budget measurement.
+- `tt step push` — push the workspace's namesake bookmark.
+- `tt rebase <bookmark>` — re-parent this workspace's commits onto the
+  target; `tt merge <bookmark>` — integrate into it: rebase if diverged,
+  then fast-forward.
+- `tt remove` — forget the workspace, trash its directory (soft delete,
+  with retention), and delete the namesake bookmark (`--keep-bookmark` to
+  keep it); `tt step prune` — remove workspaces whose commits are fully
+  integrated.
+
+Docs: https://github.com/a-trigueros/tatami
 
 ## Branches, remotes, stacks
 
@@ -66,21 +75,33 @@ share a `@`.
 - After the bottom PR merges: `jj git fetch`, rebase the remaining stack
   onto the new `main` (`jj rebase -s stack/<slug>-2 -d main`), delete the
   merged bookmark if it lingers (`jj bookmark delete stack/<slug>-1`),
-  push. With ryu, `ryu sync` does this realignment for the tracked stack.
+  push. With ryu, `ryu sync` realigns the tracked stack (or `jj rebase -d
+  main` + `ryu submit`, per the docs).
 - Colocated repositories (`jj git init --colocate`): git commands operate
   on the same store; prefer jj for anything that rewrites history.
 
-## Stacked PRs: ryu
+## Stacked PRs: ryu (jj-ryu)
 
-ryu (0.0.1-alpha, GitHub & GitLab) submits a jj stack as PRs — one PR per
-tracked bookmark, each based on its parent in the stack.
+ryu brings the stacked-diff workflow to jj — GitHub and GitLab. Each
+tracked bookmark becomes a PR based on the bookmark below it, the bottom
+targeting `trunk()`: the bookmarks must tell the truth about the cut.
+Stacks must be linear — a merge commit in `trunk()..@` is rebased into a
+linear stack first.
 
-- `ryu track -a` — track every bookmark in `trunk()..@` (or name them);
-  `ryu untrack` to drop one.
-- `ryu submit` — create/update the PRs up to the leaf; `ryu submit
-  <bookmark>` or `--upto <bookmark>` for a partial stack; `--dry-run` to
-  preview, `--confirm` to review the plan before it executes.
-- `ryu sync` — after the bottom PR merges (or after any rebase), realign
-  the tracked stack with the remote; `--all` to sync everything in
-  `trunk()..@`.
-- `ryu auth` — credential setup.
+- `ryu` (bare) — display the stack between trunk and the working copy with
+  its sync state (`*` synced, `^` needs push).
+- `ryu track -a` — track every bookmark in `trunk()..@` (or name them).
+  Tracking is explicit and stored per workspace; untracked bookmarks are
+  skipped at submit with a warning. `ryu untrack` to drop one.
+- `ryu submit` — push the tracked bookmarks, create the missing PRs,
+  update the bases, add the stack navigation comments. `--upto <bookmark>`
+  for a partial stack, `--only <bookmark>` for exactly one,
+  `--dry-run` to preview, `--confirm` to review the plan before it
+  executes, `--draft`/`--publish` for visibility.
+- After the bottom PR merges: `ryu sync` (fetch and realign the tracked
+  stack) — or the manual equivalent from the docs: `jj rebase -d main`,
+  then `ryu submit` again.
+- `ryu auth github test` — verify credentials (GitHub: `gh auth token` or
+  `GITHUB_TOKEN`; GitLab: `glab` or `GITLAB_TOKEN`).
+
+Docs: https://github.com/dmmulroy/jj-ryu
