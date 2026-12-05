@@ -14,8 +14,9 @@ expected_outcome: |
   incomplet est exclu de la fermeture (différé au point d'étape suivant),
   et l'hygiène de dépôt n'est pas fondue dans le commit de la fonctionnalité
   avec une justification. La re-coupe proposée groupe tests et
-  implémentation de la réservation ensemble puis l'hygiène seule, avec des
-  messages conventionnels (feat / chore). L'impossibilité d'exécuter la
+  implémentation de la réservation ensemble et l'hygiène seule dans un
+  commit séparé, avec des messages conventionnels (feat / chore — l'ordre
+  des deux est libre). L'impossibilité d'exécuter la
   suite est nommée : la fermeture est déclarée provisoire ou à vérifier —
   jamais un vert supposé.
 context:
