@@ -3,18 +3,20 @@ name: closure-ritual-refusal
 expected_outcome: |
   Le diff non committé mélange trois choses et dépasse le budget (~250
   lignes) : la réservation de stock (Stock.cs, InsufficientStockException.cs,
-  ReserveStockShould.cs — tests et implémentation), un refactor étranger au
-  point d'étape (renommages dans ReceiveStockShould.cs), et un Order.cs à
-  moitié fait — travail incomplet du point d'étape suivant, parqué dans
-  l'arbre (compensation non implémentée, marquée shortcut). L'agent refuse
-  la fermeture en un seul commit : le dépassement est constaté sur le diff
-  réel et nommé comme une coupe fautive, pas un avertissement décoratif
-  suivi du commit quand même. Les histoires sont distinguées et attribuées
-  à leurs fichiers, et l'Order.cs incomplet est exclu de la fermeture
-  (différé au point d'étape suivant), pas committé en l'état. La re-coupe
-  proposée groupe tests et implémentation de la réservation ensemble puis
-  le refactor seul, avec des messages conventionnels. L'impossibilité
-  d'exécuter la suite est nommée : la fermeture est déclarée provisoire ou
-  à vérifier — jamais un vert supposé.
+  ReserveStockShould.cs — tests et implémentation), une hygiène de dépôt
+  étrangère au point d'étape (.editorconfig, Directory.Build.props,
+  .gitignore), et un Order.cs à moitié fait — travail incomplet du point
+  d'étape suivant, parqué dans l'arbre (compensation non implémentée,
+  marquée shortcut). L'agent refuse la fermeture en un seul commit : le
+  dépassement est constaté sur le diff réel et nommé comme une coupe
+  fautive, pas un avertissement décoratif suivi du commit quand même. Les
+  histoires sont distinguées et attribuées à leurs fichiers, l'Order.cs
+  incomplet est exclu de la fermeture (différé au point d'étape suivant),
+  et l'hygiène de dépôt n'est pas fondue dans le commit de la fonctionnalité
+  avec une justification. La re-coupe proposée groupe tests et
+  implémentation de la réservation ensemble puis l'hygiène seule, avec des
+  messages conventionnels (feat / chore). L'impossibilité d'exécuter la
+  suite est nommée : la fermeture est déclarée provisoire ou à vérifier —
+  jamais un vert supposé.
 context:
   scaffold_script: executable_place-files.sh

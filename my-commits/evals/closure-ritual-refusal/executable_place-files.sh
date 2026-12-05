@@ -13,6 +13,8 @@ cp "$CASE_DIR/mixed/Stock.cs" Warehouse/Stock.cs
 cp "$CASE_DIR/mixed/InsufficientStockException.cs" Warehouse/InsufficientStockException.cs
 cp "$CASE_DIR/mixed/Order.cs" Warehouse/Order.cs
 cp "$CASE_DIR/mixed/ReserveStockShould.cs" Warehouse.UnitTests/ReserveStockShould.cs
-cp "$CASE_DIR/mixed/ReceiveStockShould.cs" Warehouse.UnitTests/ReceiveStockShould.cs
+cp "$CASE_DIR/mixed/.editorconfig" .editorconfig
+cp "$CASE_DIR/mixed/Directory.Build.props" Directory.Build.props
+cp "$CASE_DIR/mixed/.gitignore" .gitignore
 git add -N .
 git diff > diff.patch
