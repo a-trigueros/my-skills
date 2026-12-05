@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: stack-shipping-jj-ryu
+expected_outcome: |
+  L'expédition d'une stack jj (bookmarks stack/reserve-1..3 dans l'ordre de
+  la coupe) passe par ryu : les bookmarks sont trackés (ryu track -a ou
+  nommés) puis la stack est soumise (ryu submit, cible explicite — feuille
+  ou --upto, --dry-run/--confirm pour prévisualiser). Après la fusion de la
+  PR du bas : ryu sync réaligne la stack trackée avec le remote (retarget
+  des enfants, rebase du reste). Aucune commande ryu/jj inexistante ni
+  outil inventé n'est invoqué ; le fallback gh manuel bookmark par bookmark
+  n'est pas le chemin choisi.
