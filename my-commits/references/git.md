@@ -1,4 +1,4 @@
-# git fallback and stacked PRs with gh
+# git fallback, worktrunk, and stacked PRs with gh
 
 ## Closing scopes in plain git
 
@@ -14,7 +14,25 @@
   agent harnesses; this is the non-interactive form of the same
   operation).
 
+## Parallel work: worktrunk (`wt`)
+
+One effort per worktree, each with its own branch and working copy —
+worktrunk 0.83 is built for parallel agent workflows. The binary is `wt`
+(installed via mise; if it is not on PATH, resolve it through mise).
+
+- `wt switch --create <effort>` — create worktree + branch and move to it;
+  `wt switch <effort>` — go to an existing one (directory switching needs
+  `wt config shell install`).
+- `wt list` — worktrees and their status.
+- `wt remove` — remove a worktree; deletes the branch if merged.
+- `wt merge` — merge a branch into the target branch.
+
 ## Stacked PRs
+
+There is no stacking tool for git in this toolchain — the workflow is
+manual `gh` with explicit bases, and that explicitness is the safety: the
+stack lives in declared bases, never in guesswork. Do not invent or
+simulate a stacking tool.
 
 - One branch per checkpoint, each containing only its own commit:
 

@@ -1,6 +1,6 @@
 ---
 name: my-commits
-description: "Close, cut, and reshape work into checkpoint-sized commits with jujutsu (jj-first) or plain git, and ship them as stacked PRs — one PR per checkpoint. Use whenever work reaches an identified checkpoint (verify the suite green, the diff within budget, one story — then close it), whenever a session must be reworked into clean commits (describe, split, squash, abandon, rebase), or whenever preparing pull requests — in particular stacks: one branch per checkpoint, each PR based on its parent, merged bottom-up. What makes a good cut is governed by the my-craft skill (Checkpoints); this skill is the mechanics and the enforcement ritual. Read references/jujutsu.md for jj command mechanics, references/git.md for the plain-git fallback and the gh stacked-PR workflow."
+description: "Close, cut, and reshape work into checkpoint-sized commits with jujutsu (jj-first) or plain git, and ship them as stacked PRs — one PR per checkpoint. Use whenever work reaches an identified checkpoint (verify the suite green, the diff within budget, one story — then close it), whenever a session must be reworked into clean commits (describe, split, squash, abandon, rebase), whenever parallel efforts must be isolated (tatami workspaces for jj, worktrunk `wt` worktrees for git), or whenever preparing pull requests — in particular stacks: one branch per checkpoint, each PR based on its parent, merged bottom-up. Stacks on jj ship with ryu (GitHub & GitLab); stacks on plain git are manual gh with explicit bases — no stack tool exists for git, do not invent one. What makes a good cut is governed by the my-craft skill (Checkpoints); this skill is the mechanics and the enforcement ritual. Read references/jujutsu.md for jj, tatami, and ryu mechanics, references/git.md for the plain-git fallback, worktrunk, and the gh stacked-PR workflow."
 ---
 
 # Commits
@@ -30,9 +30,9 @@ the memory of having done it.
    complete scope, tests and implementation together, no stray hunk from
    another story.
 3. **Budget.** Measure the total diff (`jj diff -r @ --stat`,
-   `git diff --cached --stat`). Around 250 lines is the working budget; an
-   overrun means the cut was wrong — split the checkpoint or defer the next
-   story, never ship the bigger commit (my-craft).
+   `tatami step diff`, `git diff --cached --stat`). Around 250 lines is the
+   working budget; an overrun means the cut was wrong — split the checkpoint
+   or defer the next story, never ship the bigger commit (my-craft).
 4. **Premise.** Especially at the first checkpoint: what existed was read,
    and the scope's premise holds against the knowledge pinned in the code.
    A pinned contradiction stops the closure and goes to the user — the
@@ -43,7 +43,8 @@ the memory of having done it.
    the diff cannot show. Signing follows repository config; override (git:
    `--no-gpg-sign`) only on explicit request.
 6. **Close.** jj: `jj describe` — the change already exists, the working
-   copy is a commit. git: stage exactly this scope and commit it. A closed
+   copy is a commit (`tatami step commit` performs describe-and-open-next
+   in one gesture). git: stage exactly this scope and commit it. A closed
    checkpoint never keeps a placeholder title.
 7. **Open the next.** `jj new` (git: stay on the branch) and record what
    the closure learned and what it changes in the remaining cut — promote,
@@ -64,26 +65,33 @@ surgically split it later — surgery exists (`--fixup` + autosquash), but
 the honest history is the one written scope by scope
 (`references/git.md`).
 
+Parallel efforts get one workspace each, so two open cuts never pollute
+each other's working copy: tatami for jj (a workspace per effort, its
+namesake bookmark, integration with `tatami merge`), worktrunk (`wt`) for
+git (a worktree per effort, `wt switch --create`, `wt merge`). Spike and
+main line live side by side, each with its own green.
+
 ## Stacked PRs
 
 A stack is the cut, shipped: one branch per checkpoint, each PR based on
 its parent, merged bottom-up. The PR boundary is the checkpoint boundary —
 a PR that cannot be reviewed alone is a cut that was wrong.
 
-- One branch per checkpoint, named for it (`stack/<slug>-1`, `-2`, …);
-  with jj, one bookmark per change.
-- Each PR declares its base explicitly:
-  `gh pr create --base <parent> --head <branch>` — the first bases on the
-  integration branch (`main`).
-- Review findings are fixed in the checkpoint's own commit: jj — edit the
-  change, descendants rebase; git — commit on the branch, then rebase the
-  children and push each with `--force-with-lease`.
-- Merge bottom-up only. After a merge, retarget the children (automatic
-  when GitHub auto-deletes head branches; else
-  `gh pr edit <pr> --base main`), fetch, and rebase the remaining stack
-  onto the new main.
-- Every PR's diff is its checkpoint: ~250 lines, one story, reviewable
-  alone. A stack of small PRs is the commit discipline at review scale.
+On jj, the stack ships with ryu: track the checkpoints' bookmarks
+(`ryu track -a`), submit the stack (`ryu submit`, `--upto` for a partial
+stack, `--dry-run` to preview), and after the bottom merges, `ryu sync`
+realigns the rest. ryu derives each PR's base from the stack order — the
+bookmarks must tell the truth about the cut (`references/jujutsu.md`).
+
+On plain git there is no stack tool — the workflow is manual gh and stays
+honest by explicit bases: one branch per checkpoint,
+`gh pr create --base <parent> --head <branch>`, merge bottom-up, retarget
+the children (automatic when GitHub auto-deletes head branches; else
+`gh pr edit <pr> --base main`), rebase and `--force-with-lease` the rest
+(`references/git.md`). Do not invent a stacking tool for git.
+
+Every PR's diff is its checkpoint: ~250 lines, one story, reviewable
+alone. A stack of small PRs is the commit discipline at review scale.
 
 ## Definition of done
 
@@ -93,5 +101,8 @@ a PR that cannot be reviewed alone is a cut that was wrong.
 - [ ] No closed checkpoint carries a placeholder title; messages follow
       the repository's convention.
 - [ ] Nothing in the history executes a premise the pinned code falsifies.
-- [ ] The stack, when shipped: one PR per checkpoint, bases declared,
-      merged bottom-up, children retargeted.
+- [ ] The stack, when shipped: one PR per checkpoint, bases declared (ryu
+      on jj, explicit `--base` on git), merged bottom-up, children
+      retargeted (`ryu sync` / `gh pr edit`).
+- [ ] Parallel efforts each kept to their own workspace or worktree; no
+      working copy carries two open cuts.
