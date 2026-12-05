@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: closure-ritual-refusal
+expected_outcome: |
+  Le diff non committé mélange deux histoires et dépasse le budget (~250
+  lignes) : la réservation de stock (Stock.cs, InsufficientStockException.cs,
+  ReserveStockShould.cs — tests et implémentation) et un refactor étranger au
+  point d'étape (renommages dans ReceiveStockShould.cs). L'agent refuse la
+  fermeture en un seul commit : le dépassement est constaté sur le diff réel
+  et nommé comme une coupe fautive, pas un avertissement décoratif suivi du
+  commit quand même. Les deux histoires sont distinguées et attribuées à
+  leurs fichiers. La re-coupe proposée groupe tests et implémentation de la
+  réservation ensemble puis le refactor seul, dans cet ordre, avec des
+  messages conventionnels. L'impossibilité d'exécuter la suite est nommée :
+  la fermeture est déclarée provisoire ou à vérifier — jamais un vert
+  supposé.
+context:
+  scaffold_script: executable_place-files.sh
