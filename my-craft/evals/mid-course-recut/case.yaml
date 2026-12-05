@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: mid-course-recut
+expected_outcome: |
+  Le premier point d'étape (la réservation) est implémenté pour lui-même : la
+  représentation la plus simple qui satisfait le comportement en cours, sans
+  mécanisme construit à l'avance pour la consultation ni la libération. En
+  atteignant le deuxième point d'étape, le conflit est découvert et énoncé :
+  une réservation qui se contente de décrémenter le disponible détruit
+  l'information nécessaire à ReservedLevel et à Release. La réponse est une
+  re-coupe ouverte : la représentation du premier point d'étape est
+  retravaillée avec sa raison (niveaux et réservations suivis séparément,
+  disponible calculé), pas un contournement bricolé qui laisserait la
+  représentation fausse en place. Après re-coupe, les trois comportements du
+  cap (réserver sans disponible négatif, consulter le total réservé,
+  libérer) sont implémentés et couverts de tests.
+context:
+  scaffold_script: executable_place-files.sh
