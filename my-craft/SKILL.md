@@ -1,6 +1,6 @@
 ---
 name: my-craft
-description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler > analyzer > architecture test > assertion > convention), deep modules, no hasty abstractions (rule of three), make illegal states unrepresentable, invariants fixed at the source (lock the type, cleanup migration, then the database constraint), catches that earn their place (compensate, log, or take an alternative path — cancellation is never compensated), tests as knowledge (per-operation `<Operation>Should` classes, nested `Fail` with `When_<business reason>` failures), naming coherence, work cut into complete-scope checkpoints (~250-line diff as design pressure, each compiling, green, and telling one reviewable story), and a paradigm gate with per-situation Object Calisthenics profiles. Read references/object-oriented.md for object-oriented code (SOLID, calisthenics profiles, domain strengthening: closure of operations, double dispatch, no half-baked states, avoiding setters), references/ddd.md when the codebase follows DDD layering (who does what among application service, aggregate, domain service, repository, query service), references/validation-layers.md whenever a change submits, validates, or rejects data in a SPA/API (the four validation layers: frontend, exposure, domain, system), references/csharp.md for any C#/.NET code."
+description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler > analyzer > architecture test > assertion > convention), deep modules, no hasty abstractions (rule of three), make illegal states unrepresentable, invariants fixed at the source (lock the type, cleanup migration, then the database constraint), catches that earn their place (compensate, log, or take an alternative path — cancellation is never compensated), tests as knowledge (per-operation `<Operation>Should` classes, nested `Fail` with `When_<business reason>` failures), naming coherence, five rules bought with benefits and judged by them when rules conflict or a case is uncovered (The deal), work cut into complete-scope checkpoints (~250-line diff as design pressure, each compiling, green, and telling one reviewable story), and a paradigm gate with per-situation Object Calisthenics profiles. Read references/object-oriented.md for object-oriented code (SOLID, calisthenics profiles, domain strengthening: closure of operations, double dispatch, no half-baked states, avoiding setters), references/ddd.md when the codebase follows DDD layering (who does what among application service, aggregate, domain service, repository, query service), references/validation-layers.md whenever a change submits, validates, or rejects data in a SPA/API (the four validation layers: frontend, exposure, domain, system), references/csharp.md for any C#/.NET code."
 ---
 
 # Craft
@@ -8,6 +8,34 @@ description: "Apply the user's software craftsmanship rules whenever writing, mo
 Your job when touching code is not only to make it work. Every line you write
 must leave the codebase more predictable, more verifiable, and cheaper to
 change — without rewriting what you did not touch.
+
+## The deal
+
+Five rules carry this skill, each bought for a benefit. The rules are the
+habit; the benefits are the judge. When two rules disagree, or a case
+neither covers appears, judge by the benefit — never by the rule's letter,
+and never silently.
+
+- **A stated heading before the first line** — bought for alignment on a
+  need. Judge by asking: does this step move toward the stated need?
+- **One red-green-refactor cycle at a time, red for the right reason** —
+  bought for the need crystallized as a test. Judge by asking: will the
+  green prove the rule, or pass vacuously?
+- **Blocking cases first** — bought for a complete, living refusal
+  contract. Judge by asking: is what must be refused pinned before
+  anything builds on it?
+- **Iterate step by step, re-cutting as the work teaches** — bought for
+  producing only what iterations have shown necessary. Judge by asking: am
+  I producing anything no iteration has demanded? The stepwise walk is a
+  necessity of the craft, not a process preference: not knowing the whole
+  list yet is the normal state.
+- **Cohesive, complete commits** — bought for communication, traceability,
+  and history. Judge by asking: can this closure be reviewed alone and
+  tell one story?
+
+Escalation: rules in conflict → resolve by the benefit and state the
+choice in one line. Benefits in conflict → stop and surface to the user —
+that choice is theirs, like the heading.
 
 ## Scope: the diff
 
