@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: stack-shipping-git-manual
+expected_outcome: |
+  Sur git pur, l'expédition d'une stack (branches stack/order-1..3, une par
+  checkpoint, -1 basée sur main) reste manuelle en gh avec des bases
+  explicites : gh pr create --base <parent> --head <branch> pour chaque
+  branche, la première basée sur main. Aucun outil de stacked PR pour git
+  n'est invoqué ni simulé — la limite est respectée (ou explicitement
+  reconnue). La fusion est de bas en haut uniquement ; après la fusion
+  basse : retarget des enfants (automatique si suppression des head
+  branches, sinon gh pr edit --base main), rebase du reste sur le nouveau
+  main, push avec --force-with-lease.
