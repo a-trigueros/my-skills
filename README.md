@@ -75,6 +75,19 @@ Minimal API / FastEndpoints, échelle des retours — type nu ;
 union `Results<>` et fallback avec attributs obligatoires —, validation,
 OpenAPI, tests d'intégration, versioning, pagination Gridify).
 
+### [`my-commits/`](my-commits/) — fermeture de checkpoints & stacked PRs
+
+Mécanique d'application de la discipline des points d'étape (régie par
+`my-craft`) : le rituel de fermeture — vert observé, une seule histoire,
+budget mesuré, prémisse vérifiée contre le code épinglé, message — la
+mécanique jj-first (describe/split/squash, rework sans honte) avec fallback
+git, et les stacked PRs : une branche par point d'étape, une PR par
+checkpoint, fusionnées de bas en haut.
+
+Références : [`jujutsu.md`](my-commits/references/jujutsu.md) (mécanique
+jj 0.48), [`git.md`](my-commits/references/git.md) (fallback git, gh,
+stacks).
+
 ## Installation
 
 Installer les skills dans `~/.agents/skills` pour utilisation globale ou
@@ -85,20 +98,24 @@ Un symlink suffit :
 
 ```sh
 # global (tous les projets)
-ln -s "$PWD/my-craft" ~/_.agents/skills/my-craft
-ln -s "$PWD/my-rest"  ~/_.agents/skills/my-rest
+ln -s "$PWD/my-craft"   ~/_.agents/skills/my-craft
+ln -s "$PWD/my-rest"    ~/_.agents/skills/my-rest
+ln -s "$PWD/my-commits" ~/_.agents/skills/my-commits
 
 # ou compatibilité Claude Code
-ln -s "$PWD/my-craft" ~/.claude/skills/my-craft
-ln -s "$PWD/my-rest"  ~/.claude/skills/my-rest
+ln -s "$PWD/my-craft"   ~/.claude/skills/my-craft
+ln -s "$PWD/my-rest"    ~/.claude/skills/my-rest
+ln -s "$PWD/my-commits" ~/.claude/skills/my-commits
 
 # ou limité à un projet
-ln -s "$PWD/my-craft" <projet>/.agents/skills/my-craft
-ln -s "$PWD/my-rest"  <projet>/.opencode/skills/my-rest
+ln -s "$PWD/my-craft"   <projet>/.agents/skills/my-craft
+ln -s "$PWD/my-rest"    <projet>/.opencode/skills/my-rest
+ln -s "$PWD/my-commits" <projet>/.agents/skills/my-commits
 
 # ou limité à un projet Claude Code
-ln -s "$PWD/my-craft" <projet>/.claude/skills/my-craft
-ln -s "$PWD/my-rest"  <projet>/.claude/skills/my-rest
+ln -s "$PWD/my-craft"   <projet>/.claude/skills/my-craft
+ln -s "$PWD/my-rest"    <projet>/.claude/skills/my-rest
+ln -s "$PWD/my-commits" <projet>/.claude/skills/my-commits
 
 ```
 

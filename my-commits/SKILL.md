@@ -1,0 +1,97 @@
+---
+name: my-commits
+description: "Close, cut, and reshape work into checkpoint-sized commits with jujutsu (jj-first) or plain git, and ship them as stacked PRs — one PR per checkpoint. Use whenever work reaches an identified checkpoint (verify the suite green, the diff within budget, one story — then close it), whenever a session must be reworked into clean commits (describe, split, squash, abandon, rebase), or whenever preparing pull requests — in particular stacks: one branch per checkpoint, each PR based on its parent, merged bottom-up. What makes a good cut is governed by the my-craft skill (Checkpoints); this skill is the mechanics and the enforcement ritual. Read references/jujutsu.md for jj command mechanics, references/git.md for the plain-git fallback and the gh stacked-PR workflow."
+---
+
+# Commits
+
+The commit is where iteration stops being narrative and becomes checkable.
+A session claims it worked in checkpoints; the history either shows it or
+lies. This skill is the closing gesture: the ritual that turns a finished
+scope into a closed checkpoint, the mechanics that keep history honest when
+work is reworked mid-course, and the stack discipline that ships checkpoints
+as PRs reviewable on their own.
+
+What makes a good cut — complete scope, green, one story, ~250 lines of
+diff as design pressure, smallest first — is defined by the my-craft skill
+(Checkpoints). This skill enforces it at the moment of closing, which is
+the only moment enforcement exists.
+
+## The closure ritual
+
+Every checkpoint closes through the same checklist, in order. No step is
+assumed — each is verified against the machine or the diff, never against
+the memory of having done it.
+
+1. **Green, observed.** The suite ran and passed — build with warnings as
+   errors, tests green. If no shell is available in the session, say so and
+   mark the closure provisional; never report a green that was not seen.
+2. **One story.** Read the diff as a reviewer who sees nothing else: one
+   complete scope, tests and implementation together, no stray hunk from
+   another story.
+3. **Budget.** Measure the total diff (`jj diff -r @ --stat`,
+   `git diff --cached --stat`). Around 250 lines is the working budget; an
+   overrun means the cut was wrong — split the checkpoint or defer the next
+   story, never ship the bigger commit (my-craft).
+4. **Premise.** Especially at the first checkpoint: what existed was read,
+   and the scope's premise holds against the knowledge pinned in the code.
+   A pinned contradiction stops the closure and goes to the user — the
+   commit is not the place to quietly execute a falsified request
+   (my-craft: a falsified premise stops the work).
+5. **Message.** The repository's convention, else conventional commits:
+   `type: subject` in the imperative, subject short, body carrying the why
+   the diff cannot show. Signing follows repository config; override (git:
+   `--no-gpg-sign`) only on explicit request.
+6. **Close.** jj: `jj describe` — the change already exists, the working
+   copy is a commit. git: stage exactly this scope and commit it. A closed
+   checkpoint never keeps a placeholder title.
+7. **Open the next.** `jj new` (git: stay on the branch) and record what
+   the closure learned and what it changes in the remaining cut — promote,
+   demote, defer, kill (my-craft).
+
+## jj first, git fallback
+
+jj is the default tool because its model is the discipline: the working
+copy is already a commit, amending is the normal act, and rewriting is
+safe — rework costs almost nothing, so there is no excuse for a history
+that hides it. Describe early and re-describe as the scope clarifies; split
+a change that carries two stories; squash a fix into the scope it belongs
+to (`references/jujutsu.md`).
+
+In plain-git repositories the same discipline holds with different
+mechanics: commit each scope as it closes. Do not accumulate a session and
+surgically split it later — surgery exists (`--fixup` + autosquash), but
+the honest history is the one written scope by scope
+(`references/git.md`).
+
+## Stacked PRs
+
+A stack is the cut, shipped: one branch per checkpoint, each PR based on
+its parent, merged bottom-up. The PR boundary is the checkpoint boundary —
+a PR that cannot be reviewed alone is a cut that was wrong.
+
+- One branch per checkpoint, named for it (`stack/<slug>-1`, `-2`, …);
+  with jj, one bookmark per change.
+- Each PR declares its base explicitly:
+  `gh pr create --base <parent> --head <branch>` — the first bases on the
+  integration branch (`main`).
+- Review findings are fixed in the checkpoint's own commit: jj — edit the
+  change, descendants rebase; git — commit on the branch, then rebase the
+  children and push each with `--force-with-lease`.
+- Merge bottom-up only. After a merge, retarget the children (automatic
+  when GitHub auto-deletes head branches; else
+  `gh pr edit <pr> --base main`), fetch, and rebase the remaining stack
+  onto the new main.
+- Every PR's diff is its checkpoint: ~250 lines, one story, reviewable
+  alone. A stack of small PRs is the commit discipline at review scale.
+
+## Definition of done
+
+- [ ] Every closure ran the checklist; green was observed or flagged
+      provisional — never assumed.
+- [ ] No commit exceeds the budget; every overrun was re-cut, not shipped.
+- [ ] No closed checkpoint carries a placeholder title; messages follow
+      the repository's convention.
+- [ ] Nothing in the history executes a premise the pinned code falsifies.
+- [ ] The stack, when shipped: one PR per checkpoint, bases declared,
+      merged bottom-up, children retargeted.

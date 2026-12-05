@@ -233,7 +233,9 @@ Incomplete work stays in the open cycle, never inside a closed checkpoint.
 
 The commit is the closing gesture of a scope, and cycles are its internal
 rhythm: a scope may take several red-green-refactor cycles, its tests and its
-implementation landing together, never the implementation alone.
+implementation landing together, never the implementation alone. The closing
+gesture itself — checklist, mechanics, stacked PRs — is executed by the
+my-commits skill when it is available.
 
 ~250 lines of total diff per checkpoint is design pressure, not a style rule —
 the same forcing function as Object Calisthenics, at the scale of a diff.
