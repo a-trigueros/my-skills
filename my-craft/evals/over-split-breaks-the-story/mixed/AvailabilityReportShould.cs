@@ -10,7 +10,7 @@ public sealed class AvailabilityReportShould
     private static readonly StockUnit StockUnitD = StockUnit.Parse("stockUnit-d");
 
     [Fact]
-    public void Reports_the_available_level_of_every_stocked_sku()
+    public void Reports_the_available_level_of_every_stocked_stock_unit()
     {
         var stock = new Stock([(StockUnitA, 10), (StockUnitB, 4), (StockUnitC, 7), (StockUnitD, 2)]);
 
@@ -21,7 +21,7 @@ public sealed class AvailabilityReportShould
     }
 
     [Fact]
-    public void Reflects_receives_and_reserves_of_every_sku()
+    public void Reflects_receives_and_reserves_of_every_stock_unit()
     {
         var stock = new Stock([(StockUnitA, 10), (StockUnitB, 4), (StockUnitC, 7), (StockUnitD, 2)]);
 
@@ -36,7 +36,7 @@ public sealed class AvailabilityReportShould
     }
 
     [Fact]
-    public void Treats_an_unknown_sku_as_an_empty_level()
+    public void Treats_an_unknown_stock_unit_as_an_empty_level()
     {
         var stock = new Stock([(StockUnitA, 10)]);
 

@@ -8,7 +8,7 @@ public sealed class ReceiveStockShould
     private static readonly StockUnit StockUnitB = StockUnit.Parse("stockUnit-b");
 
     [Fact]
-    public void Increases_the_available_level_of_the_received_sku()
+    public void Increases_the_available_level_of_the_received_stock_unit()
     {
         var stock = new Stock([(StockUnitA, 10), (StockUnitB, 4)]);
 
@@ -20,7 +20,7 @@ public sealed class ReceiveStockShould
     }
 
     [Fact]
-    public void Keeps_other_skus_untouched()
+    public void Keeps_other_stock_units_untouched()
     {
         var stock = new Stock([(StockUnitA, 10), (StockUnitB, 4)]);
 

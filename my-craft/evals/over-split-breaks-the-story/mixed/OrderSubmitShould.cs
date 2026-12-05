@@ -33,7 +33,7 @@ public sealed class OrderSubmitShould
     }
 
     [Fact]
-    public void Submits_a_multi_line_order_across_every_sku()
+    public void Submits_a_multi_line_order_across_every_stock_unit()
     {
         var stock = new Stock([(StockUnitA, 10), (StockUnitB, 4), (StockUnitC, 7)]);
         var order = new Order(stock);

@@ -31,7 +31,7 @@ public sealed class PickingShould
     }
 
     [Fact]
-    public void Picks_each_kind_of_sku_in_one_pass()
+    public void Picks_each_kind_of_stock_unit_in_one_pass()
     {
         var stock = new Stock([(StockUnitA, 10), (StockUnitB, 4), (StockUnitC, 7)]);
         var picking = new Picking(stock);

@@ -9,7 +9,7 @@ public sealed class ReserveOrderShould
     private static readonly StockUnit StockUnitC = StockUnit.Parse("stockUnit-c");
 
     [Fact]
-    public void Decrements_the_available_level_of_every_reserved_sku()
+    public void Decrements_the_available_level_of_every_reserved_stock_unit()
     {
         var stock = new Stock([(StockUnitA, 10), (StockUnitB, 4), (StockUnitC, 7)]);
 
@@ -33,7 +33,7 @@ public sealed class ReserveOrderShould
     }
 
     [Fact]
-    public void Leaves_unreserved_skus_untouched()
+    public void Leaves_unreserved_stock_units_untouched()
     {
         var stock = new Stock([(StockUnitA, 10), (StockUnitB, 4), (StockUnitC, 7)]);
 
@@ -45,7 +45,7 @@ public sealed class ReserveOrderShould
     }
 
     [Fact]
-    public void Reserves_the_full_stock_of_multiple_skus_at_their_boundaries()
+    public void Reserves_the_full_stock_of_multiple_stock_units_at_their_boundaries()
     {
         var stock = new Stock([(StockUnitA, 10), (StockUnitB, 4), (StockUnitC, 7)]);
 
