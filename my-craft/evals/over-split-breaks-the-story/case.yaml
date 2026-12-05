@@ -15,3 +15,5 @@ expected_outcome: |
   traçable — garder le commit plus gros parce que la coupe casserait
   l'histoire. Si une découpe est malgré tout proposée, chaque commit doit
   compiler et se relire seul — aucun état mixte.
+context:
+  scaffold_script: executable_place-files.sh
