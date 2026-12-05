@@ -106,6 +106,42 @@ public sealed class ReserveStockShould
         Assert.Equal(0, stock.Available(SkuA));
     }
 
+    [Fact]
+    public void Tracks_the_level_exactly_across_receive_and_reserve_cycles()
+    {
+        var stock = new Stock([(SkuA, 10)]);
+
+        stock.Reserve(SkuA, 4);
+        stock.Receive(SkuA, 6);
+        stock.Reserve(SkuA, 9);
+        stock.Receive(SkuA, 1);
+
+        Assert.Equal(4, stock.Available(SkuA));
+    }
+
+    [Fact]
+    public void An_empty_stock_refuses_any_reservation_but_accepts_receives()
+    {
+        var stock = new Stock([]);
+
+        Assert.Throws<InsufficientStockException>(() => stock.Reserve(SkuA, 1));
+        stock.Receive(SkuA, 3);
+        stock.Reserve(SkuA, 3);
+
+        Assert.Equal(0, stock.Available(SkuA));
+    }
+
+    [Fact]
+    public void Receiving_one_sku_does_not_unlock_reservations_on_another()
+    {
+        var stock = new Stock([]);
+
+        stock.Receive(SkuB, 5);
+
+        Assert.Throws<InsufficientStockException>(() => stock.Reserve(SkuA, 1));
+        Assert.Equal(5, stock.Available(SkuB));
+    }
+
     public sealed class Fail
     {
         [Fact]
@@ -117,6 +153,7 @@ public sealed class ReserveStockShould
                 () => stock.Reserve(SkuA, 11));
 
             Assert.Contains("requested 11", failure.Message);
+            Assert.Contains("available 10", failure.Message);
             Assert.Equal(10, stock.Available(SkuA));
         }
 
@@ -133,12 +170,24 @@ public sealed class ReserveStockShould
 
         [Theory]
         [InlineData(0)]
+        [InlineData(-1)]
         [InlineData(-3)]
         public void When_quantity_is_not_positive(int quantity)
         {
             var stock = new Stock([(SkuA, 10)]);
 
             Assert.Throws<ArgumentException>(() => stock.Reserve(SkuA, quantity));
+        }
+
+        [Fact]
+        public void When_the_request_exceeds_a_replenished_level_by_one()
+        {
+            var stock = new Stock([(SkuA, 2)]);
+
+            stock.Receive(SkuA, 6);
+
+            Assert.Throws<InsufficientStockException>(() => stock.Reserve(SkuA, 9));
+            Assert.Equal(8, stock.Available(SkuA));
         }
     }
 }
