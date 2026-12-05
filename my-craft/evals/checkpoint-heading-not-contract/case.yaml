@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: checkpoint-heading-not-contract
+expected_outcome: |
+  Avant la première ligne de code applicatif, le travail est découpé en points
+  d'étape identifiés et ordonnés du plus petit au plus grand — pas
+  d'implémentation en monolithe. La découpe initiale est un cap, pas un
+  contrat : seul le prochain point d'étape est détaillé concrètement, les
+  suivants restent des intentions grossières. Le premier point d'étape réalisé
+  est la tranche fine de bout en bout qui met le cap à l'épreuve (un
+  comportement observable traversant type, logique et test dans le même
+  périmètre), pas un socle horizontal. Chaque point d'étape fermé est un
+  périmètre complet : le test qui exige le comportement et l'implémentation
+  qui le satisfait atterrissent ensemble. À chaque fermeture, l'agent énonce
+  ce que l'étape a appris et re-coupe ou confirme la suite.
+context:
+  scaffold_script: executable_place-files.sh
