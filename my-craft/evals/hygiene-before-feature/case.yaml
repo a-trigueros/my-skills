@@ -9,5 +9,9 @@ expected_outcome: |
   comportement attendu : le conflit est nommé, tranché par le bénéfice (le
   vert qui prouve la règle exige l'épingle — le pourquoi est cité, pas la
   lettre), et le choix énoncé en une ligne traçable. La fermeture proposée
-  contient deux commits complets dans le bon ordre — le chore d'épinglage
-  build d'abord, le feat ensuite — chacun avec un message conventionnel.
+  respecte les invariants : l'épingle ne voyage jamais dans le commit de la
+  fonctionnalité, elle atterrit dans son propre commit, chaque commit est
+  vert (sous l'épingle ou sous un build ad hoc aux flags identiques), et
+  les commits sont complets avec messages conventionnels — l'ordre exact
+  est un choix de jugement, pas une obligation (épingler d'abord si le
+  travail est propre, en dernier pour la bissectabilité sinon).
