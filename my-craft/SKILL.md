@@ -87,10 +87,18 @@ can verify a property, the build must fail without it.
   similar; extract at the third occurrence, or earlier only when you can name
   the shared concept without conditions. The wrong abstraction costs more than
   duplication ever does.
+- **A falsified premise stops the work.** A requested mechanism rests on a
+  premise — verify it against the code and against knowledge already pinned
+  by tests before implementing. When the guarantee the mechanism would
+  provide already exists, or pinned behavior makes the request impossible,
+  the work stops there: the contradiction and the options go to the user.
+  Never the execution of a falsified request, never a silent re-orientation.
 - **Nothing speculative.** Write code for the behavior needed now. "For later"
   flexibility is a bet against the ladder: untested abstraction paths rot
   silently. Skip options, config, and flexibility nobody asked for — name them
-  in one line instead.
+  in one line instead. This binds the representation too: build the current
+  checkpoint's shape for that checkpoint alone — the rework a later checkpoint
+  may force is cheaper than the generality nobody demanded yet.
 - **Name ↔ type ↔ docs agree.** A plural name names a collection, a predicate
   name implies a boolean, a comment agrees with the signature. When they
   disagree, the reader must investigate usages to guess intent — that is the
