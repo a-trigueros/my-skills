@@ -25,6 +25,16 @@ génération de code, dans tout langage. Encode :
   rouge/vert/refactor à la fois — pas de code applicatif sans test rouge qui
   l'exige. Les tests d'API ne couvrent que la mécanique HTTP ; le contrat JSON
   d'un endpoint se vérifie à la main et/ou par des smoke tests end-to-end.
+- **Les points d'étape (checkpoints)** : toute tâche se décompose en
+  périmètres complets — ça compile, la suite est verte, le diff raconte une
+  seule histoire — à raison d'environ 250 lignes comme pression de design
+  qui force la décomposition. Le commit est le geste de clôture d'un
+  périmètre ; les cycles rouge/vert/refactor en sont le rythme interne.
+  La découpe initiale est un cap, pas un contrat : seul le prochain point
+  d'étape est détaillé, le premier est la tranche bout-en-bout la plus fine
+  qui met le cap à l'épreuve, et chaque fermeture livre son apprentissage —
+  une découverte qui contredit le cap remonte à l'utilisateur, jamais de
+  pivot silencieux, jamais d'exécution d'un cap falsifié.
 - **Une gate de paradigme** : profil OO fusion C# (encapsulation + style
   fonctionnel interne), profils Object Calisthenics par rôle de classe,
   idiomes propres pour les langages FP natifs.

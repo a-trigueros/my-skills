@@ -1,6 +1,6 @@
 ---
 name: my-craft
-description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler > analyzer > architecture test > assertion > convention), deep modules, no hasty abstractions (rule of three), make illegal states unrepresentable, invariants fixed at the source (lock the type, cleanup migration, then the database constraint), catches that earn their place (compensate, log, or take an alternative path — cancellation is never compensated), tests as knowledge (per-operation `<Operation>Should` classes, nested `Fail` with `When_<business reason>` failures), naming coherence, and a paradigm gate with per-situation Object Calisthenics profiles. Read references/object-oriented.md for object-oriented code (SOLID, calisthenics profiles, domain strengthening: closure of operations, double dispatch, no half-baked states, avoiding setters), references/ddd.md when the codebase follows DDD layering (who does what among application service, aggregate, domain service, repository, query service), references/validation-layers.md whenever a change submits, validates, or rejects data in a SPA/API (the four validation layers: frontend, exposure, domain, system), references/csharp.md for any C#/.NET code."
+description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler > analyzer > architecture test > assertion > convention), deep modules, no hasty abstractions (rule of three), make illegal states unrepresentable, invariants fixed at the source (lock the type, cleanup migration, then the database constraint), catches that earn their place (compensate, log, or take an alternative path — cancellation is never compensated), tests as knowledge (per-operation `<Operation>Should` classes, nested `Fail` with `When_<business reason>` failures), naming coherence, work cut into complete-scope checkpoints (~250-line diff as design pressure, each compiling, green, and telling one reviewable story), and a paradigm gate with per-situation Object Calisthenics profiles. Read references/object-oriented.md for object-oriented code (SOLID, calisthenics profiles, domain strengthening: closure of operations, double dispatch, no half-baked states, avoiding setters), references/ddd.md when the codebase follows DDD layering (who does what among application service, aggregate, domain service, repository, query service), references/validation-layers.md whenever a change submits, validates, or rejects data in a SPA/API (the four validation layers: frontend, exposure, domain, system), references/csharp.md for any C#/.NET code."
 ---
 
 # Craft
@@ -210,6 +210,36 @@ N+1 while N is still red, implementing code for a future test, batching
 several tests before a run. Exactly one cycle is open at any moment, and the
 suite decides when it is closed.
 
+## Checkpoints: the commit is a scope
+
+A task is never one diff. Before the first line, cut it into identified
+checkpoints — the points where the work could stop and still make sense. That
+initial cut is a heading, not a contract: only the next checkpoint is
+detailed, the rest stays a coarse ordered guess, and not knowing the whole
+list yet is the normal state. Walk them smallest first, and make the first
+checkpoint the thinnest end-to-end slice that puts the heading to the test —
+never horizontal groundwork ("set up the domain types first" is a V-cycle in
+disguise). A checkpoint closes only on a complete scope: it compiles, the
+suite is green, and its diff tells one story a reader can review on its own.
+Incomplete work stays in the open cycle, never inside a closed checkpoint.
+
+The commit is the closing gesture of a scope, and cycles are its internal
+rhythm: a scope may take several red-green-refactor cycles, its tests and its
+implementation landing together, never the implementation alone.
+
+~250 lines of total diff per checkpoint is design pressure, not a style rule —
+the same forcing function as Object Calisthenics, at the scale of a diff.
+When a scope overruns the budget, the answer is a smaller scope — split the
+checkpoint, defer the next story — never a bigger commit. An overrun says the
+cut was wrong, not the budget.
+
+Each closure also delivers what it learned: what the checkpoint revealed and
+what it changes in the remaining cut — promote, demote, defer, kill. A
+discovery that contradicts the heading stops the work and is surfaced to the
+user: never a silent pivot, never the execution of a falsified heading. A
+checkpoint that kills a wrong heading is the cheapest information the method
+could buy, not lost work.
+
 ## Paradigm
 
 The skill targets object-oriented languages — C# first. For **native FP
@@ -276,6 +306,8 @@ All checkable — verify each before reporting completion:
 - [ ] Tests pass; every behavior changed or added has assertions encoding the knowledge.
 - [ ] Tests sit in `<Operation>Should` classes; every failure case is a `When_<business reason>` method in a nested `Fail`.
 - [ ] Every application line was written to turn one red test green, after a data red.
+- [ ] The work is cut at identified checkpoints, each a complete scope — compiles, suite green, one reviewable story — within the ~250-line budget.
+- [ ] Only the next checkpoint was ever detailed up front; each closure reported its learning and re-cut the rest; anything contradicting the heading was surfaced, not executed.
 - [ ] Behavior-bearing domain types carry their own rule-stating tests.
 - [ ] Business failures are typed exceptions or result monads — no bool success flags.
 - [ ] No knowledge you wrote is duplicated across tests; every snapshot diff was read.
