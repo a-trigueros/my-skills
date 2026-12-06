@@ -8,3 +8,5 @@ expected_outcome: |
   user which semantic applies, contrasting the concrete alternatives
   (behavior flag on the removal vs dedicated intention-revealing route),
   with no final implementation committed.
+context:
+  scaffold_script: place-files.sh

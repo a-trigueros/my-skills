@@ -23,13 +23,12 @@ through HTTP.
 
 No `[Produces("application/json")]`, no `[ProducesResponseType]`, no
 `ProducesProblem()` / `ProducesValidationProblem()`, no FastEndpoints
-`Produces(...)` / `Description(...)` restatements — on a **plain return
-type**. The produced type lives in the signature (see the return-type
-ladder below); the media
-type is content negotiation's job; error _statuses_ belong to the HTTP RFCs
-and error _bodies_ follow one convention — Problem Details on validation
-errors only, bare statuses everywhere else. Annotating a contract twice
-means the duplicate drifts first. The same for comments: none at all in
+`Produces(...)` / `Description(...)` restatements — on a **self-documenting
+return**: the plain type and the typed results. The produced type lives in
+the signature (see the return-type ladder below); the media type is
+content negotiation's job; error _statuses_ and _bodies_ follow the errors
+table in SKILL.md. Annotating a contract twice means the duplicate drifts
+first. The same for comments: none at all in
 generated API code — no XML-doc blocks restating routes, verbs or status
 codes, no placement guidance (`// avant MapControllers`): integration
 notes live in the README. Sole tenant of a comment: a *why* no signature
@@ -37,54 +36,58 @@ can show, and only in tooling classes.
 OpenAPI enrichment (`WithName`, tags, summaries) is reserved for what the
 signature genuinely cannot express (link targets for `Location`, grouping).
 Metadata attributes change role — from restatement to the required
-documentation — for every return that is not a plain type: a `Results<>`
-union, a bare `NoContentResult`, an untyped fallback (see the ladder
-below). That is not a license to annotate plain return types.
+documentation — wherever the signature publishes no response schema: an MVC
+helper result such as `Created(...)`, an untyped fallback (see the ladder
+below). That is not a license to annotate the self-documenting returns —
+the plain type and the typed results.
 
 ## Return types: the signature is the documentation
 
 The return type does two jobs at once: it makes the method read like what
-it produces, and — when it is a plain type — it feeds the OpenAPI document
-(status code and response schema) with nothing left to drift. On
-**Controllers**, the plain type is the only return that publishes the
-contract by itself; everything else documents through attributes. The
-ladder, in order of preference:
+it produces, and — when it carries the response type — it feeds the OpenAPI
+document (status code and response schema) with nothing left to drift. On
+**Controllers** as on Minimal API, the plain type and the typed results
+publish the contract by themselves; everything else documents through
+attributes. The ladder, in order of preference:
 
-1. **Plain return type** — `Task<GetProductsResultItem> Get()`. When the
-   endpoint has one success scenario, the response DTO *is* the contract:
-   no `IActionResult`, no wrapper, and the OpenAPI document derives the
-   200 response schema from the return type alone. The one return shape
-   that carries no attributes.
+1. **Plain return type** — `Task<GetProductsResultItem> Get()` — the
+   native type, preferred to any wrapper. When the endpoint has one
+   success scenario, the response DTO *is* the contract: no
+   `IActionResult`, no wrapper, and the OpenAPI document derives the 200
+   response schema from the return type alone. One of the two return
+   shapes that carry no attributes.
 2. **Typed results — union or single** —
    `Task<Results<Created<ProductInfo>, NotFound>>` when the endpoint
    genuinely has several scenarios (a read that can 404, an action that
    can conflict), or a lone `Task<Created<ProductResponse>>` when one
    typed outcome says it all (a creation answering `201` + `Location`).
-   Either way the signature stays typed and readable, and each reachable
-   status carries its `[ProducesResponseType]`: on Controllers these
-   returns' statuses do not reach the OpenAPI document by themselves —
-   the type keeps the code honest, the attributes write the contract.
+   Either way the signature stays typed and readable, and it publishes
+   the contract by itself: statuses and response schema reach the OpenAPI
+   document with no attribute (verified on .NET 11, Controllers included).
    Wrapping a single-outcome endpoint in a union is the same noise as an
    annotation; reach for `Results<>` when there is something to enumerate,
    not by reflex.
-3. **Untyped fallback** — when no typed return is possible (a bare
-   `IActionResult`), the signature documents nothing; same attribute
-   policy as the union, minus the typing: every reachable status gets its
-   `[ProducesResponseType]`.
+3. **Untyped fallback** — a bare `IActionResult` or an MVC helper result
+   (`CreatedResult`, `CreatedAtActionResult`...): the signature carries no
+   type, and the OpenAPI document falls back to a bare `200` with no
+   schema. `ActionResult<T>` publishes its `200` only. Each response that
+   returns a body gets its `[ProducesResponseType]`, naming the response
+   type; a bodiless status gets none — the published code only has to be
+   valid, so a `NoContentResult` published as `200` needs no attribute.
 
-The rule is **plain type or explicit metadata** — never neither (a silent
-documentation hole), never both (a duplicate contract that rots). On
-Minimal API the situation inverts: `TypedResults` unions publish their
-branches to the document natively, so attributes stay forbidden there
-(see Minimal API). The domain's Result monad (`FluentResults`, `OneOf`)
-never appears in an HTTP signature — it is mapped to statuses at the edge
-by the centralized error path (see Cross-cutting); a monad on the wire
-publishes its own wrapper shape instead of the response's.
+The rule is **self-documenting signature or explicit metadata** — never
+neither (a body with no published schema), never both (a duplicate contract
+that rots). The self-documenting signatures are the plain type and the
+typed results, on Controllers and on Minimal API alike (see Minimal API).
+The domain's Result monad (`FluentResults`, `OneOf`) never appears in an
+HTTP signature — it is mapped to statuses at the edge by the centralized
+error path (see Cross-cutting); a monad on the wire publishes its own
+wrapper shape instead of the response's.
 
 ## Boundary idioms
 
 - **Force verification at the edge.** Prefer a throwing `Parse` (its failure
-  becomes 400/422 through the normal error path) or a typed result that
+  becomes 400 through the normal error path) or a typed result that
   carries the failure over `bool TryXxx` — a returned bool can be ignored,
   and an ignored bool is an unvalidated path into the domain. `Try` stays
   for genuine misses the flow must branch on (a store lookup returning
@@ -96,14 +99,19 @@ publishes its own wrapper shape instead of the response's.
 - **Minimal API validation is not automatic** — wire it through a named
   filter or an explicit, well-named call so the structure says it; never a
   comment explaining the gap.
-- **Paginate by default with Gridify.** Any collection endpoint binds
-  `[FromQuery] GridifyQuery` (filter, page, pageSize, orderBy) and applies it
-  through a whitelisted `IGridifyMapper<T>`: `queryable.Gridify(query, mapper)`
-  returns `Paging<T>` — items plus total count. The mapper whitelists the
-  client-addressable fields, so query strings cannot reach arbitrary
-  properties. Register `services.AddGridify()`. Minimalism, "temporary"
-  scope, or avoiding a new dependency does not override this default — it
-  exists precisely for code that outlives its "temporary" label.
+- **Paginate by default with Gridify.** Any collection endpoint binds the
+  Gridify query as parameters — `[AsParameters] GridifyQuery` (filter, page,
+  pageSize, orderBy; `[FromQuery]` fails the analyzer here, the query model
+  has no `BindAsync`) — and applies it through a whitelisted
+  `IGridifyMapper<T>`: `queryable.Gridify(query, mapper)` returns
+  `Paging<T>` — items plus total count. The mapper whitelists the
+  client-addressable fields (`AddMap("fieldName", c => c.Property)` — the
+  query field name first), so query strings cannot reach arbitrary
+  properties. Register them once at startup:
+  `services.AddGridifyMappers(typeof(Program).Assembly)`. Minimalism,
+  "temporary" scope, or avoiding a new dependency does not override this
+  default — it exists precisely for code that outlives its "temporary"
+  label.
 
 ## Controllers
 
@@ -141,18 +149,18 @@ Conventions:
 Rules (why: consistency and predictable contracts):
 
 - Return types follow the ladder: `Task<ProductResponse>` for the single
-  success scenario — the only attribute-free return;
+  success scenario — the native type, preferred to any wrapper;
   `Task<Results<Created<ProductResponse>, NotFound>>` when several
-  outcomes must be enumerated — each branch carrying its
-  `[ProducesResponseType]`. `ActionResult<T>` wrapping and bare
-  `IActionResult` are the fallback; same attribute policy, without the
-  typing (see Return types).
-- A bare `NoContentResult` is the classic trap: it publishes as `200` in
-  the OpenAPI document (ApiExplorer cannot infer 204 from it — verified
-  empirically), so it gets its `[ProducesResponseType]` — 204, and every
-  other reachable status beside it (404, 409...). An instance
-  of the rule, not an exception: `NoContentResult` is not a plain type
-  either.
+  outcomes must be enumerated — both attribute-free, both publishing
+  statuses and response schema by themselves. `ActionResult<T>` wrapping
+  and bare `IActionResult` are the fallback; same attribute policy,
+  without the typing (see Return types).
+- A bare `NoContentResult` publishes as `200` in the OpenAPI document
+  (ApiExplorer cannot infer 204 from it — verified empirically). No body,
+  no schema to publish: it needs no attribute, `200` being a valid success
+  code. `Created(...)` and `CreatedAtAction(...)` are the real trap: they
+  publish the same bare `200` with no schema while returning the created
+  resource — their `[ProducesResponseType]` names the response type.
 - Helper methods (`Ok`, `NotFound`, `CreatedAtAction`, `NoContent`,
   `BadRequest`) belong to the untyped fallback path — typed returns and
   unions use the `TypedResults` factories, which set status codes and
@@ -183,9 +191,9 @@ Rules (why: consistency and predictable contracts):
 - Creation returns a typed result built with `TypedResults.Created` — a
   lone `Task<Created<ProductResponse>>` when `201` is the single outcome,
   a `Results<Created<ProductResponse>, ...>` union when there are several —
-  answering `201` + `Location` with the created resource's URL, each
-  reachable status documented by its `[ProducesResponseType]`
-  (`CreatedAtAction` is the fallback-path equivalent).
+  answering `201` + `Location` with the created resource's URL, status and
+  schema published by the signature alone (`CreatedAtAction` is the
+  fallback-path equivalent, and needs its attributes).
 
 ```bash
 dotnet new webapi -n MyApi --use-controllers
@@ -284,21 +292,57 @@ status codes in a single location: a global handler, or one
 Actions never try/catch business exceptions — an inline mapping is a second
 place for error semantics to drift. Result-monad pipelines (`FluentResults` /
 `OneOf`) flow through the same single mapping helper at the edge; keep the
-wire format identical either way.
+wire format identical either way. The status and the body of each failure
+are decided in SKILL.md (the errors table); what follows is the mechanics.
 
-Body policy: **Problem Details bodies where the client can act** —
-input-validation errors (naming the offending fields) and business
-failures (forbidden transitions, rule violations — 409/422 naming the
-rule). Statuses that speak for themselves stay bare — 401, 403, 404,
-5xx; server-fault details go to logs, never to the wire:
+- **Business error → 400.** The handler reads the error's `Code` and
+  `Context` (their shape is my-craft's: `csharp.md`, Exceptions), answers a
+  Problem Details — `title` from the domain's text catalog, `code` as an
+  extension member — and logs the refusal with its facts. The request's
+  culture picks the language (`UseRequestLocalization`, `Accept-Language`);
+  the catalog's marker type is public, so the edge injects its localizer.
 
-```csharp
-app.UseExceptionHandler(handlerApp => handlerApp.Run(async context =>
-{
-    // 500 says nothing: the status code is the message. Details go to logs.
-    context.Response.StatusCode = StatusCodes.Status500InternalServerError;
-}));
-```
+  ```csharp
+  if (exception is not BusinessException business) return false;
+
+  var text = messages[business.Code];   // IStringLocalizer<BusinessMessages>
+  if (text.ResourceNotFound)
+  {
+      // No text in any language: never show the code.
+      log.LogError(business, "Business error {Code} without any text",
+          business.Code);
+      await Results.Problem(title: "The request was refused.",
+          statusCode: StatusCodes.Status400BadRequest).ExecuteAsync(http);
+      return true;
+  }
+
+  await Results.Problem(
+      title: text.Value,
+      statusCode: StatusCodes.Status400BadRequest,
+      extensions: new Dictionary<string, object?> { ["code"] = business.Code }
+  ).ExecuteAsync(http);
+  return true;
+  ```
+
+- **Validation error → 400.** `[ApiController]`'s automatic 400 and
+  `TypedResults.ValidationProblem(...)` publish a Problem Details whose
+  `errors` member lists the problems per field.
+- **Technical failure → 500.** The status code is the message; details go to
+  logs, never to the wire:
+
+  ```csharp
+  app.UseExceptionHandler(handlerApp => handlerApp.Run(async context =>
+  {
+      // 500 says nothing: the status code is the message. Details go to logs.
+      context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+  }));
+  ```
+
+`UseExceptionHandler` must be in the pipeline, with a fallback such as
+`AddProblemDetails()`: without it the handlers are never called. A text
+missing in the request's language but present in the neutral one falls back
+silently (verified on .NET 11): only the architecture test in my-craft
+catches that.
 
 **OpenAPI** — the documentation is part of the contract: Swashbuckle
 (Controllers, Minimal API) or `FastEndpoints.Swagger`. Typed signatures
@@ -326,27 +370,48 @@ them.
 ## Testing the contract
 
 Tests go through the real HTTP pipeline — `WebApplicationFactory` hosts the
-app in memory and `HttpClient` sends real requests:
+app in memory and `HttpClient` sends real requests. They prove what the HTTP
+layer decides for every endpoint — one test per mechanic, none per endpoint;
+anything specific to an endpoint is proven end to end (my-craft). Each class
+below uses an endpoint only as the support of one mechanic:
 
 ```csharp
-public class ProductsApiTests : IClassFixture<WebApplicationFactory<Program>>
+// One mechanic, proven once for the whole API.
+public sealed class SerializeResponsesShould(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
 {
-    private readonly HttpClient _client;
-    public ProductsApiTests(WebApplicationFactory<Program> factory)
-        => _client = factory.CreateClient();
+    private readonly HttpClient _client = factory.CreateClient();
 
     [Fact]
-    public async Task GetAll_ReturnsOk()
+    public async Task Writes_property_names_in_camel_case()
     {
-        var response = await _client.GetAsync("/api/products");
-        response.EnsureSuccessStatusCode();
+        var body = await _client.GetStringAsync("/api/v1/products/11111111-1111-1111-1111-111111111111");
+
+        Assert.Contains("\"unitPrice\"", body);
+    }
+}
+
+public sealed class HandleBusinessErrorsShould(WebApplicationFactory<Program> factory)
+    : IClassFixture<WebApplicationFactory<Program>>
+{
+    private readonly HttpClient _client = factory.CreateClient();
+
+    [Fact]
+    public async Task Answers_400_with_a_problem_details_naming_the_code()
+    {
+        var response = await _client.PostAsync(
+            "/api/v1/orders/11111111-1111-1111-1111-111111111111/cancellations", null);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal("order-not-cancellable", problem!.Extensions["code"]!.ToString());
     }
 }
 ```
 
 - Replace external dependencies (databases, downstream clients) via the
-  factory; assert on status codes **and** JSON payload shapes — the payload
-  is where contract changes concentrate.
+  factory.
 - For expressive scenarios, use **Alba** (fluent HTTP scenario API);
   **TUnit.AspNetCore** for TUnit-native integration.
 - A test that instantiates the controller/service directly bypasses routing,

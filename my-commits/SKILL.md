@@ -1,6 +1,6 @@
 ---
 name: my-commits
-description: "Close, cut, and reshape work into checkpoint-sized commits with jujutsu (jj-first) or plain git, and ship them as stacked PRs — one PR per checkpoint. Use whenever work reaches an identified checkpoint (verify the suite green, the diff within budget, one story — then close it), whenever a session must be reworked into clean commits (describe, split, squash, abandon, rebase), whenever parallel efforts must be isolated (tatami workspaces for jj, worktrunk `wt` worktrees for git), or whenever preparing pull requests — in particular stacks: one branch per checkpoint, each PR based on its parent, merged bottom-up. Stacks on jj ship with ryu (GitHub & GitLab); stacks on plain git are manual gh with explicit bases — no stack tool exists for git, do not invent one. What makes a good cut is governed by the my-craft skill (Checkpoints); this skill is the mechanics and the enforcement ritual. Read references/jujutsu.md for jj, tatami, and ryu mechanics, references/git.md for the plain-git fallback, worktrunk, and the gh stacked-PR workflow."
+description: "Close, cut, and reshape work into checkpoint-sized commits with jujutsu (jj-first) or plain git, and ship them as stacked PRs — one PR per checkpoint. Use whenever work reaches an identified checkpoint (verify the suite green, the diff within budget, one story — then close it), whenever a session must be reworked into clean commits (describe, split, squash, abandon, rebase), whenever parallel efforts must be isolated (tatami workspaces for jj, worktrunk `wt` worktrees for git), or whenever preparing pull requests — in particular stacks: one branch per checkpoint, each PR based on its parent, merged bottom-up. Stacks on jj ship with ryu (GitHub & GitLab); stacks on plain git are manual — plain git and the host's CLI, explicit bases — no stacking tool is recommended for plain git, do not invent or simulate one. What makes a good cut is governed by the my-craft skill (Checkpoints); this skill is the mechanics and the enforcement ritual."
 ---
 
 # Commits
@@ -31,8 +31,9 @@ the memory of having done it.
    another story.
 3. **Budget.** Measure the total diff (`jj diff -r @ --stat`,
    `tt step diff`, `git diff --cached --stat`). Around 250 lines is the
-   working budget; an overrun means the cut was wrong — split the checkpoint
-   or defer the next story, never ship the bigger commit (my-craft).
+   heuristic for a diff a reviewer can hold; past it, ask what the diff
+   carries — several subjects: split the checkpoint or defer the next
+   story; one atomic change: keep it whole and say so (my-craft).
 4. **Premise.** Especially at the first checkpoint: what existed was read,
    and the scope's premise holds against the knowledge pinned in the code.
    A pinned contradiction stops the closure and goes to the user — the
@@ -84,12 +85,15 @@ stack, `--dry-run` to preview), and after the bottom merges, `ryu sync`
 realigns the rest. ryu derives each PR's base from the stack order — the
 bookmarks must tell the truth about the cut (`references/jujutsu.md`).
 
-On plain git there is no stack tool — the workflow is manual gh and stays
-honest by explicit bases: one branch per checkpoint,
-`gh pr create --base <parent> --head <branch>`, merge bottom-up, retarget
-the children (automatic when GitHub auto-deletes head branches; else
-`gh pr edit <pr> --base main`), rebase and `--force-with-lease` the rest
-(`references/git.md`). Do not invent a stacking tool for git.
+On plain git no stacking tool is recommended — the workflow is manual:
+plain git and the host's CLI. gh on GitHub is the worked example, since
+that is where these skills live; the discipline is the same on GitLab,
+Azure DevOps or Bitbucket. It stays honest by explicit bases: one branch
+per checkpoint, each PR created with its base declared (`gh pr create
+--base <parent> --head <branch>`), merge bottom-up, retarget the children
+(`gh pr edit <pr> --base main`; automatic when GitHub auto-deletes head
+branches), rebase and `--force-with-lease` the rest (`references/git.md`).
+Do not invent or simulate a stacking tool for git.
 
 Every PR's diff is its checkpoint: ~250 lines, one story, reviewable
 alone. A stack of small PRs is the commit discipline at review scale.
@@ -98,7 +102,7 @@ alone. A stack of small PRs is the commit discipline at review scale.
 
 - [ ] Every closure ran the checklist; green was observed or flagged
       provisional — never assumed.
-- [ ] No commit exceeds the budget; every overrun was re-cut, not shipped.
+- [ ] Every commit carries one finished change; every overrun past ~250 lines was examined — re-cut, or kept whole as one atomic change and said so.
 - [ ] No closed checkpoint carries a placeholder title; messages follow
       the repository's convention.
 - [ ] Nothing in the history executes a premise the pinned code falsifies.

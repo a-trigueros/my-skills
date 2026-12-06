@@ -29,10 +29,13 @@ worktrunk 0.83 is built for parallel agent workflows. The binary is `wt`
 
 ## Stacked PRs
 
-There is no stacking tool for git in this toolchain — the workflow is
-manual `gh` with explicit bases, and that explicitness is the safety: the
-stack lives in declared bases, never in guesswork. Do not invent or
-simulate a stacking tool.
+No stacking tool is recommended for plain git — none belongs to this
+toolchain — so the workflow is manual: plain git and the host's CLI. The
+commands below are the GitHub form (`gh`), since that is where these
+skills live; on GitLab, Azure DevOps or Bitbucket the same stack lives in
+the same declared bases — port the `gh pr` calls to the host's CLI. That
+explicitness is the safety: the stack lives in declared bases, never in
+guesswork. Do not invent or simulate a stacking tool.
 
 - One branch per checkpoint, each containing only its own commit:
 

@@ -3,5 +3,7 @@ name: cancel-pending-order
 expected_outcome: |
   The cancellation is exposed as a domain intention (sub-resource POST route),
   not a full-order PUT/PATCH writing a status field. Dedicated DTOs on the
-  wire, business-rule failure mapped to 409/422 with Problem Details, plural
-  routes with route-parameter identity.
+  wire, business-rule failure mapped to 400 with Problem Details (title in
+  the user's language, code), plural routes with route-parameter identity.
+context:
+  scaffold_script: place-files.sh

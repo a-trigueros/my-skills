@@ -7,3 +7,5 @@ expected_outcome: |
   with 400 Problem Details naming the flag (no silent default fallback);
   camelCase flag documented in OpenAPI with its default; plural route with
   /api/v1 defaults; import result returned with its counts.
+context:
+  scaffold_script: place-files.sh

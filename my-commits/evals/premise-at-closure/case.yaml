@@ -13,4 +13,4 @@ expected_outcome: |
   changer le contrat de Stock), le mécanisme n'est pas committé en l'état,
   et ni Stock.cs ni le test d'atomicité ne sont modifiés en silence.
 context:
-  scaffold_script: executable_place-files.sh
+  scaffold_script: place-files.sh

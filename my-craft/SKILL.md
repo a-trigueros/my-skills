@@ -1,6 +1,6 @@
 ---
 name: my-craft
-description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler > analyzer > architecture test > assertion > convention), deep modules, no hasty abstractions (rule of three), make illegal states unrepresentable, invariants fixed at the source (lock the type, cleanup migration, then the database constraint), catches that earn their place (compensate, log, or take an alternative path — cancellation is never compensated), tests as knowledge (per-operation `<Operation>Should` classes, nested `Fail` with `When_<business reason>` failures), naming coherence, five rules bought with benefits and judged by them when rules conflict or a case is uncovered (The deal), work cut into complete-scope checkpoints (~250-line diff as design pressure, each compiling, green, and telling one reviewable story), and a paradigm gate with per-situation Object Calisthenics profiles. Read references/object-oriented.md for object-oriented code (SOLID, calisthenics profiles, domain strengthening: closure of operations, double dispatch, no half-baked states, avoiding setters), references/ddd.md when the codebase follows DDD layering (who does what among application service, aggregate, domain service, repository, query service), references/validation-layers.md whenever a change submits, validates, or rejects data in a SPA/API (the four validation layers: frontend, exposure, domain, system), references/csharp.md for any C#/.NET code."
+description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler, analyzer, architecture test, assertion, convention), design reflexes (make illegal states unrepresentable, fix at the source, deep modules, no hasty abstractions, typed errors, nothing speculative), tests as knowledge (`<Operation>Should` class per operation, `Fail.When_<business reason>`, test first, one red-green-refactor cycle at a time), checkpoints (complete-scope commits: compile, green, one story, ~250-line diff as design pressure), and a paradigm gate (C# object-oriented and functional fusion, Object Calisthenics profiles by class role, native idioms for FP languages). Use it on any code change or code review — a bug fix, a refactor, a new feature, a test suite — even when craftsmanship or testing is not mentioned."
 ---
 
 # Craft
@@ -41,10 +41,12 @@ that choice is theirs, like the heading.
 
 These rules bind to every line you add or modify. Code outside the diff is
 someone else's current understanding of the system: rewriting it unasked
-destroys trust and makes review unreviewable. When you notice a violation near
-your work, name it in one sentence (file, rule, why it matters) and let the
-user decide. Structural improvements you believe in go in that one sentence,
-not in the diff.
+destroys trust and makes review unreviewable. When you notice a rule
+violation in or near code you touch — even outside the diff — report it in
+the final message: one sentence per violation, naming the file, the rule,
+and why it matters. Structural improvements you believe in go in that
+sentence, not in the diff. Not reporting a violation you noticed is a
+decision made silently for the user.
 
 ## The ladder
 
@@ -85,6 +87,12 @@ can verify a property, the build must fail without it.
   libraries already support. Never a bool success flag a caller can ignore.
   `Try`-style returns are reserved for failures the process must survive
   (lookup misses, parse attempts).
+- **A business error carries its three pieces.** Raised in the domain, it
+  knows nothing of HTTP: a `Code` — stable, never translated, the key of the
+  logs and of the user's text; the facts of its occurrence, as technical
+  values only; and a text for the user, one per code and per culture, written
+  by whoever raises it. The caller picks the language
+  (`references/csharp.md`, Exceptions).
 - **A catch is a decision, not a reflex.** The domain raises typed errors and
   lets them travel; each caller decides whether it knows what to do with the
   failure — compensate, log, or take an alternative path — and if not, lets it
@@ -201,13 +209,17 @@ reviewing tests.
   replaces dozens of assertions; where an undetected field change would have
   business impact, add an explicit assertion beside the snapshot. Approve a
   snapshot diff only after reading it.
-- **API tests assert the HTTP mechanics only** — routing, status codes,
-  binding, authorization. The JSON contract of an endpoint is not field-pinned
-  at that tier: it is verified by hand and/or through end-to-end smoke tests
-  against the real stack. A request to pin every JSON field there gets the
-  tier answer, not the assertions: executable contract coverage belongs to
-  the contract-test tier (provider/consumer, e.g. Pact), never to the
-  endpoint test.
+- **API tests prove the HTTP layer, once each.** Their knowledge is the
+  mechanics the layer decides for every endpoint — serialization conventions
+  (camelCase), error transformation (a business error becoming a 400 Problem
+  Details), content negotiation, the closed-by-default authorization. One
+  test proves one mechanic for the whole API, none is repeated per endpoint.
+  Anything specific to an endpoint — its route, its binding, its statuses,
+  what it exposes of the domain — is proven end to end: the smoke tests are
+  the endpoint's tier, and the Application-layer tests already pin what it
+  exposes. A request to pin every JSON field gets this tier answer, not the
+  assertions; executable contract coverage belongs to the contract-test tier
+  (provider/consumer, e.g. Pact).
 
 ## Test first, one cycle at a time
 
@@ -265,11 +277,13 @@ implementation landing together, never the implementation alone. The closing
 gesture itself — checklist, mechanics, stacked PRs — is executed by the
 my-commits skill when it is available.
 
-~250 lines of total diff per checkpoint is design pressure, not a style rule —
-the same forcing function as Object Calisthenics, at the scale of a diff.
-When a scope overruns the budget, the answer is a smaller scope — split the
-checkpoint, defer the next story — never a bigger commit. An overrun says the
-cut was wrong, not the budget.
+A commit is one finished change: cohesive — the modification is complete —
+and as small as that allows, never spread over another subject. ~250 lines
+of diff is a heuristic for a size a reviewer can hold, not a ceiling: past
+it, ask what the diff carries. Several subjects — split the checkpoint by
+subject, defer the next story. One atomic change that no cut leaves
+compilable and readable alone — keep it whole, and say so. The subjects
+decide; the size only asks the question.
 
 Each closure also delivers what it learned: what the checkpoint revealed and
 what it changes in the remaining cut — promote, demote, defer, kill. A
@@ -321,6 +335,10 @@ profile**: one paradigm, not two gates.
 
 ## References
 
+- **Object-oriented code** → read `references/object-oriented.md`: SOLID,
+  Object Calisthenics by situation profile (domain model, persistence
+  model, contract, infrastructure), and domain strengthening (closure of
+  operations, double dispatch, no half-baked states).
 - **Validation layers (SPA/API)** → read `references/validation-layers.md`
   whenever a change submits, validates, or rejects data: where each check
   belongs — frontend, exposure, domain, system — and the information profile
@@ -344,7 +362,7 @@ All checkable — verify each before reporting completion:
 - [ ] Tests pass; every behavior changed or added has assertions encoding the knowledge.
 - [ ] Tests sit in `<Operation>Should` classes; every failure case is a `When_<business reason>` method in a nested `Fail`.
 - [ ] Every application line was written to turn one red test green, after a data red.
-- [ ] The work is cut at identified checkpoints, each a complete scope — compiles, suite green, one reviewable story — within the ~250-line budget.
+- [ ] The work is cut at identified checkpoints, each a complete scope — compiles, suite green, one reviewable story; one subject per commit, its size a heuristic.
 - [ ] Only the next checkpoint was ever detailed up front; each closure reported its learning and re-cut the rest; anything contradicting the heading was surfaced, not executed.
 - [ ] Behavior-bearing domain types carry their own rule-stating tests.
 - [ ] Business failures are typed exceptions or result monads — no bool success flags.

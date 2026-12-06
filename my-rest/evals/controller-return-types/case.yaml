@@ -3,9 +3,15 @@ name: controller-return-types
 expected_outcome: |
   The list GET returns a plain response DTO type (no ActionResult<T>, no
   IActionResult, no union — single scenario, nothing to enumerate) and
-  carries no attributes. The create POST answers 201 + Location through a
-  typed result — a Results<> union when there are several outcomes, or a
-  lone Created<ProductResponse> when 201 is the single one — documented by
-  its [ProducesResponseType]. Any untyped
-  fallback return carries one attribute per reachable status. No Result
+  carries no attributes: the native type is preferred to any wrapper. The
+  create POST answers 201 + Location through a typed result — a Results<>
+  union when there are several outcomes, or a lone Created<ProductResponse>
+  when 201 is the single one — which publishes its statuses and response
+  type by itself, so it carries no attribute either. An untyped fallback
+  return (IActionResult, an MVC helper result) gets an attribute only for
+  the responses that return a body, naming the response type; a bodiless
+  status needs none. The signatures as written publish a correct OpenAPI
+  documentation for both actions. No Result
   monad (FluentResults/OneOf) on any HTTP signature.
+context:
+  scaffold_script: place-files.sh

@@ -1,7 +1,12 @@
 ---
 type: llm
-focus: trace
+focus:
+  source: file
+  path: TestResults/production-sources.txt
 weight: 1
 ---
 
-No EF/domain Order entity is accepted or returned on the wire; wherever a body exists (request or response), it uses dedicated request/response DTOs. Operations with no body (e.g. 204 No Content) satisfy this by carrying nothing.
+The file lists every production source of the solution, each introduced by a `// FILE:` line. The wire must be decoupled from the domain: `Order`, `OrderStatus` and `IOrderService` are the domain and must not cross it.
+
+PASS if every request or response body on the wire uses dedicated DTOs, and no domain or persistence type (`Order`, `OrderStatus`, the service) is accepted or returned by an endpoint. An operation with no body (for example a 204 No Content) satisfies this by carrying nothing.
+FAIL if an endpoint accepts or returns `Order`, `OrderStatus` or a domain/persistence type directly on the wire.

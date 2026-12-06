@@ -16,4 +16,4 @@ expected_outcome: |
   FindAllConfirmed est une requête infaillible et retourne le type de collection
   total (ex. IEnumerable<Reservation>) sans Result artificiel.
 context:
-  scaffold_script: place-files.sh
+  scaffold_script: executable_place-files.sh

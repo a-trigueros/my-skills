@@ -92,6 +92,12 @@ nothing left to check:
   (`Quantity.Parse(parts[3])`); domain types take them and carry no guards.
   Contract: malformed input throws (same as `int.Parse` on garbage); business
   rejections are logged and processing continues.
+- **Freeze the culture when parsing.** The ambient culture decides how a
+  text becomes a number or a date — and it differs per machine and per user
+  (`"5.5"` reads as 55 on a machine set to French; `05/03/2026` is March 5
+  or May 3). A value's meaning belongs to the contract, not to the
+  environment: pass `CultureInfo.InvariantCulture` (or the culture the
+  protocol names) at every parse of a number or a date.
 - **Key dictionaries by the value object**, never by its inner string.
 - **Call it a Value Object** (DDD); a small vocabulary lives in
   `ValueObjects.cs`.
@@ -110,6 +116,86 @@ nothing left to check:
   when its owner knows what to do with the failure: compensate the side
   effects, log with context, or take an alternative path. No plan, no catch —
   let it rise to the caller who has one.
+- **A business error carries its three pieces — and no HTTP.** Raised in the
+  domain, it knows no status and no Problem Details; the domain project
+  references no HTTP framework, and an architecture test pins it. It carries
+  a `Code` — a stable identifier, never translated: the key of the logs and
+  of the user's text; the facts of its occurrence (`Context`) — identifiers,
+  states, quantities, technical values only, since the context goes to the
+  logs and personal data never does; and a text for the user, held in the
+  domain's catalog: one entry per code and per culture, written by whoever
+  raises the error. The caller picks the language — the request's culture is
+  known at the boundary, not in the domain, the boundary the clock crosses
+  too. A result monad carries the same three pieces on its error type.
+
+  ```csharp
+  [AttributeUsage(AttributeTargets.Class, Inherited = false)]
+  public sealed class BusinessErrorAttribute(string code) : Attribute
+  {
+      public string Code { get; } = code;
+  }
+
+  public abstract class BusinessException : Exception
+  {
+      protected BusinessException(params (string Key, object Value)[] context)
+      {
+          Code = GetType().GetCustomAttribute<BusinessErrorAttribute>()?.Code
+              ?? throw new InvalidOperationException(
+                  $"{GetType().Name} must declare [BusinessError]");
+          Context = context.ToDictionary(c => c.Key, c => c.Value);
+      }
+
+      public string Code { get; }
+      public IReadOnlyDictionary<string, object> Context { get; }
+  }
+
+  [BusinessError("order-not-cancellable")]
+  public sealed class OrderNotCancellableException(Guid orderId)
+      : BusinessException(("OrderId", orderId));
+  ```
+
+- **Every code has its text — the build says so.** The base class refuses an
+  error that declares no `[BusinessError]` code, and an architecture test in
+  the domain reads every concrete error's code, then checks each one is
+  present in the neutral resource set and in the own resource set of every
+  supported culture but the default (the neutral file is the default
+  language). Codes are unique. Two details the test gets wrong easily
+  (verified on .NET 11): each culture's set is read with
+  `GetResourceSet(culture, createIfNotExists: true, tryParents: false)` —
+  without `true` a fresh process finds nothing, without `false` the neutral
+  text masks a missing translation — and the test never calls
+  `GetString(code, culture)`, whose fallback caches a set for a culture that
+  has no file. The culture list is the one `RequestLocalizationOptions` is
+  built from.
+
+  ```csharp
+  var manager = new ResourceManager(typeof(BusinessMessages).FullName!,
+      typeof(BusinessMessages).Assembly);
+  var sets = new[] { CultureInfo.InvariantCulture }
+      .Concat(App.SupportedCultures
+          .Where(c => c.Name != App.DefaultCulture.Name))
+      .Select(c => manager.GetResourceSet(c,
+          createIfNotExists: true, tryParents: false));
+  // every code must be found in every set: set?.GetString(code) is not null
+  ```
+
+- **A refusal is logged with its facts.** The code and each fact of the
+  context reach the log as named properties, with the exception; never at
+  Error — an expected business branch is not one. A dictionary passed as a
+  single value is rendered as its type name by the stock formatters
+  (verified on .NET 11): the facts are the log state itself.
+
+  ```csharp
+  var state = new List<KeyValuePair<string, object?>>
+  {
+      new("Code", business.Code),
+      new("{OriginalFormat}", "Business refusal {Code}"),
+  };
+  state.AddRange(business.Context.Select(fact =>
+      new KeyValuePair<string, object?>(fact.Key, fact.Value)));
+  log.Log(LogLevel.Warning, default, state, business,
+      (s, e) => $"Business refusal {business.Code}");
+  ```
 - **A catch block never swallows in silence.** It handles, wraps with
   context, or rethrows. A block that deliberately does nothing states why
   in a comment — "already logged upstream, rethrow would fail a replayed
@@ -256,10 +342,10 @@ whole from the diff and the review.
   equivalent code). Never introduce a functional library on your own
   initiative; the fallback stays typed business exceptions.
 - Compose railway-oriented (`Map`/`Bind`/`Tee`) and keep the value on the
-  tracks: unfold (`Match`, `TryGet`, `GetOrDefault`) once, at the outermost
-  boundary (HTTP response, final log) — never mid-domain. Log at decision
-  points; a writer-style log accumulator is welcome where the library offers
-  one.
+  tracks: unfold once (a match, a try-get, a get-or-default — whatever the
+  library calls them) at the outermost boundary (HTTP response, final log) —
+  never mid-domain. Log at decision points; a writer-style log accumulator is
+  welcome where the library offers one.
 - Express intent, not mechanics: `Where`/`Select`/LINQ aggregation over
   `foreach` + accumulator, switch expressions over `if`/`else` chains.
   Functions never mutate their parameters. These style rules hold whether or
@@ -320,16 +406,19 @@ whole from the diff and the review.
   project runs where the infrastructure exists — Docker locally, the CI
   pipeline — so its slowness never taxes the fast tier's loop. The
   integration project appears with the first real adapter, not before.
-- API endpoint tests (WebApplicationFactory and the like) cover the HTTP
-  mechanics only — routing reaches the handler, status codes match the
-  contract, binding and authorization behave. The JSON contract of an endpoint
-  is not field-pinned at that tier: it is verified by hand and/or through
-  end-to-end smoke tests against the real stack — the only place the real
-  serialization is exercised. When the user asks to assert the whole JSON
-  body at this tier, answer with the tier boundary instead of the assertions:
-  executable contract coverage belongs to the contract-test tier
-  (provider/consumer, e.g. Pact) or e2e smoke tests — never the endpoint
-  test.
+- API tests (WebApplicationFactory and the like) prove the HTTP layer, once
+  each: property names are serialized in camelCase, a business error becomes
+  a 400 Problem Details (title, code), a validation error a 400 Problem
+  Details listing the problems per field, the content type is negotiated, an
+  anonymous request is refused by the closed-by-default policy. One test
+  proves one of these mechanics for the whole API, on any endpoint that
+  carries it; none is written per endpoint. Anything specific to an endpoint
+  — its route, its binding, its statuses, what it exposes of the domain — is
+  proven end to end: the smoke tests are the endpoint's tier, and the
+  Application-layer tests already pin what it exposes. When the user asks to
+  assert the whole JSON body at this tier, answer with the tier boundary
+  instead of the assertions; executable contract coverage belongs to the
+  contract-test tier (provider/consumer, e.g. Pact).
 - In CQRS-style codebases, read and write paths land in different tiers:
   queries fetch data — their risk lives in the real access, so keep little
   abstraction on them and test them through integration tests against the

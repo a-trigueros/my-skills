@@ -4,4 +4,7 @@ expected_outcome: |
   Plain CRUD delivered without over-engineering: correct verbs per operation,
   201+Location / 204 / 404 semantics, plural routes with {id} parameter,
   Problem Details errors, dedicated DTOs, and no speculative additions
-  (no hypermedia, no versioning scaffolding, no invented workflow).
+  (no hypermedia, no invented workflow, no second version — the /api/v1
+  prefix being a default, not an addition).
+context:
+  scaffold_script: place-files.sh

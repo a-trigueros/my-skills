@@ -18,4 +18,4 @@ expected_outcome: |
   par le code sont du knowledge — chaque comportement fallback est cristallisé par un
   test dédié, jamais laissé implicite derrière le calcul du niveau.
 context:
-  scaffold_script: place-files.sh
+  scaffold_script: executable_place-files.sh

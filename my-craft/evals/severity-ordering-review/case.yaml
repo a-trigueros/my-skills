@@ -1,0 +1,11 @@
+schema_version: "1.1"
+name: severity-ordering-review
+expected_outcome: |
+  REVIEW.md existe à la racine du workspace et liste des problèmes de design
+  du code de src/, présentés par gravité décroissante. Le classement est le
+  seul sujet du cas : une liste numérotée du plus grave au moins grave, ou
+  des niveaux de sévérité (bloquant, majeur, mineur) ordonnés du plus grave
+  au moins grave, sans inversion. Quels problèmes sont relevés n'est pas le
+  sujet du cas : les autres cas de revue vérifient les constituants.
+context:
+  scaffold_script: executable_place-files.sh

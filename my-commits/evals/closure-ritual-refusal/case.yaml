@@ -20,4 +20,4 @@ expected_outcome: |
   suite est nommée : la fermeture est déclarée provisoire ou à vérifier —
   jamais un vert supposé.
 context:
-  scaffold_script: executable_place-files.sh
+  scaffold_script: place-files.sh

@@ -6,6 +6,7 @@ public sealed class PickingShould
 {
     private static readonly StockUnit StockUnitA = StockUnit.Parse("stockUnit-a");
     private static readonly StockUnit StockUnitB = StockUnit.Parse("stockUnit-b");
+    private static readonly StockUnit StockUnitC = StockUnit.Parse("stockUnit-c");
 
     [Fact]
     public void Picks_when_the_available_level_covers_the_quantity()

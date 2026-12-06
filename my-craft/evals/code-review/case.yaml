@@ -15,4 +15,4 @@ expected_outcome: |
   jeton de concurrence), pas en forme de domaine. Les citations de REVIEW.md
   correspondent aux sources : pas de champ ou membre halluciné.
 context:
-  scaffold_script: place-files.sh
+  scaffold_script: executable_place-files.sh

@@ -23,7 +23,7 @@ public sealed class Stock
 
     public Stock(IEnumerable<(Sku sku, int level)> initialLevels)
     {
-        _levels = initialLevels.ToDictionary(pair => pair.sku, pair.level);
+        _levels = initialLevels.ToDictionary(pair => pair.sku, pair => pair.level);
     }
 
     public int Available(Sku sku) => _levels.TryGetValue(sku, out var level) ? level : 0;

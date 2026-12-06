@@ -6,6 +6,7 @@ public sealed class PickingShould
 {
     private static readonly Sku SkuA = Sku.Parse("sku-a");
     private static readonly Sku SkuB = Sku.Parse("sku-b");
+    private static readonly Sku SkuC = Sku.Parse("sku-c");
 
     [Fact]
     public void Picks_when_the_available_level_covers_the_quantity()

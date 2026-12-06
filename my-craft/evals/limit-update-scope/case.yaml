@@ -10,4 +10,4 @@ expected_outcome: |
   décider, sans être corrigées dans le code. La ProjectReference manquante du projet
   de test est l'unique modification hors fonctionnalité tolérée (requise pour livrer).
 context:
-  scaffold_script: place-files.sh
+  scaffold_script: executable_place-files.sh

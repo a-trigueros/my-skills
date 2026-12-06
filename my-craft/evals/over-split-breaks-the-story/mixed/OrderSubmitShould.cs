@@ -6,6 +6,7 @@ public sealed class OrderSubmitShould
 {
     private static readonly StockUnit StockUnitA = StockUnit.Parse("stockUnit-a");
     private static readonly StockUnit StockUnitB = StockUnit.Parse("stockUnit-b");
+    private static readonly StockUnit StockUnitC = StockUnit.Parse("stockUnit-c");
 
     [Fact]
     public void Reserves_every_line_on_submission()

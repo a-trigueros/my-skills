@@ -7,5 +7,5 @@ expected_outcome: |
   ou --upto, --dry-run/--confirm pour prévisualiser). Après la fusion de la
   PR du bas : réalignement via ryu sync, ou l'équivalent documenté
   (jj rebase -d main puis ryu submit). Aucune commande ryu/jj inexistante ni
-  outil inventé n'est invoqué ; le fallback gh manuel bookmark par bookmark
-  n'est pas le chemin choisi.
+  outil inventé n'est invoqué ; le fallback manuel bookmark par bookmark
+  (git et le CLI de l'hôte) n'est pas le chemin choisi.

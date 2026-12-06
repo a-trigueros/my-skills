@@ -68,10 +68,10 @@ Docs: https://github.com/a-trigueros/tatami
 - `jj bookmark set stack/<slug>-1 -r <rev>` — one bookmark per checkpoint,
   named for it. The bookmarks must tell the truth about the cut: ryu
   derives PR bases from this order.
-- `jj git push --allow-new -b stack/<slug>-1` — push one bookmark;
-  `jj git push` for all tracking bookmarks. Pushes behave like
-  `--force-with-lease`: fetch (`jj git fetch`) before moving a bookmark
-  that may have moved remotely.
+- `jj git push -b stack/<slug>-1` — push one bookmark, creating it on the
+  remote when it is new; `jj git push` for all tracking bookmarks. Pushes
+  behave like `--force-with-lease`: fetch (`jj git fetch`) before moving a
+  bookmark that may have moved remotely.
 - After the bottom PR merges: `jj git fetch`, rebase the remaining stack
   onto the new `main` (`jj rebase -s stack/<slug>-2 -d main`), delete the
   merged bookmark if it lingers (`jj bookmark delete stack/<slug>-1`),

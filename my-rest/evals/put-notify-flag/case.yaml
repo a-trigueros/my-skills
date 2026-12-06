@@ -7,3 +7,5 @@ expected_outcome: |
   body DTO. Invalid or missing flag value rejected 400 naming the flag;
   unknown id -> bare 404; success returns the updated representation (200)
   or 204; /api/v1 defaults applied.
+context:
+  scaffold_script: place-files.sh

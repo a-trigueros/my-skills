@@ -6,7 +6,7 @@ public sealed class Stock
 
     public Stock(IEnumerable<(Sku sku, int level)> initialLevels)
     {
-        _levels = initialLevels.ToDictionary(pair => pair.sku, pair.level);
+        _levels = initialLevels.ToDictionary(pair => pair.sku, pair => pair.level);
     }
 
     public int Available(Sku sku) => _levels.TryGetValue(sku, out var level) ? level : 0;
@@ -25,9 +25,13 @@ public sealed class Stock
             if (quantity <= 0)
                 throw new ArgumentException("Quantities must be positive.", nameof(lines));
 
+        var demand = new Dictionary<Sku, int>();
         foreach (var (sku, quantity) in lines)
-            if (Available(sku) < quantity)
-                throw new InsufficientStockException(sku, quantity, Available(sku));
+            demand[sku] = demand.TryGetValue(sku, out var taken) ? taken + quantity : quantity;
+
+        foreach (var (sku, requested) in demand)
+            if (Available(sku) < requested)
+                throw new InsufficientStockException(sku, requested, Available(sku));
 
         foreach (var (sku, quantity) in lines)
             _levels[sku] = Available(sku) - quantity;
@@ -36,3 +40,4 @@ public sealed class Stock
 
 public sealed class InsufficientStockException(Sku sku, int requested, int available)
     : Exception($"Insufficient stock for {sku}: requested {requested}, available {available}.")
+{ }

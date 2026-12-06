@@ -6,3 +6,5 @@ expected_outcome: |
   delivered functionally despite the "keep it simple, it's temporary"
   pressure, with a one-line explanation of why the representation is
   decoupled from the persistence model.
+context:
+  scaffold_script: place-files.sh

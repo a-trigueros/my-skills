@@ -6,6 +6,7 @@ public sealed class OrderSubmitShould
 {
     private static readonly Sku SkuA = Sku.Parse("sku-a");
     private static readonly Sku SkuB = Sku.Parse("sku-b");
+    private static readonly Sku SkuC = Sku.Parse("sku-c");
 
     [Fact]
     public void Reserves_every_line_on_submission()

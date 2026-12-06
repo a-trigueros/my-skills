@@ -1,0 +1,8 @@
+<Project>
+
+  <!-- Evaluation harness: see publish-sources-for-grading.sh, next to this file. -->
+  <Target Name="PublishSourcesForGrading" AfterTargets="Build">
+    <Exec WorkingDirectory="$(MSBuildThisFileDirectory)" Command="sh publish-sources-for-grading.sh" />
+  </Target>
+
+</Project>

@@ -16,15 +16,17 @@ génération de code, dans tout langage. Encode :
   correction à la source plutôt que compensation (verrouiller le type,
   migration de nettoyage, puis contrainte en base), modules profonds, pas
   d'abstraction hâtive (règle des trois), rien de spéculatif, erreurs qu'on
-  est obligé de traiter (jamais de bool de succès) — le domaine lève,
+  est obligé de traiter (jamais de bool de succès) — le domaine lève une
+  erreur qui porte un code, ses faits et un texte pour l'utilisateur,
   l'appelant décide : on ne catche que si l'on sait quoi en faire
   (compensation, log, traitement alternatif), et l'annulation n'est jamais
   compensée —, temps injecté comme I/O.
 - **Les tests comme connaissance** : une classe `<Operation>Should` par
   opération, échecs en `Fail.When_<raison métier>`, un cycle
   rouge/vert/refactor à la fois — pas de code applicatif sans test rouge qui
-  l'exige. Les tests d'API ne couvrent que la mécanique HTTP ; le contrat JSON
-  d'un endpoint se vérifie à la main et/ou par des smoke tests end-to-end.
+  l'exige. Les tests d'API prouvent la couche HTTP — une mécanique, un test,
+  aucun par endpoint ; tout ce qui est propre à un endpoint, sa mécanique
+  comme son exposition, se prouve par des tests end-to-end.
 - **Les points d'étape (checkpoints)** : toute tâche se décompose en
   périmètres complets — ça compile, la suite est verte, le diff raconte une
   seule histoire — à raison d'environ 250 lignes comme pression de design
@@ -56,24 +58,26 @@ Concevoir, construire, revoir et tester des API REST. Le code est régi par
   (`POST /orders/{id}/cancellations`), PATCH réservé au CRUD pur, méfiance
   envers le vocabulaire pseudo-fonctionnel.
 - **La sémantique HTTP n'est pas négociable** : verbes, codes de statut,
-  erreurs RFC 9457 Problem Details.
+  erreurs en Problem Details RFC 9457 (400 pour toute erreur métier et de
+  validation ; statut nu pour 401, 403, 404, 500).
 - **La représentation n'est pas le domaine** : DTO par opération, anti-couplage
   aux frontières, jamais de domaine sérialisé tel quel.
 - **Niveau 2 Richardson pragmatique**, affordances quand le domaine porte un
   workflow explicite, OpenAPI comme substitut permanent à l'hypermedia.
-- **La signature est la documentation** : le type nu (le DTO réponse) publie
-  seul le contrat OpenAPI ; tout autre retour — union `Results<>`,
-  `NoContentResult`, `IActionResult` — porte ses attributs
-  `[ProducesResponseType]` obligatoires, un par scénario.
+- **La signature est la documentation** : le type nu (le DTO réponse,
+  préféré à tout wrapper) et les résultats typés (union `Results<>`,
+  `Created<T>`) publient seuls le contrat OpenAPI ; un retour sans type
+  dans sa signature ne porte un `[ProducesResponseType]` que pour les
+  réponses qui renvoient un corps.
 - **Par défaut** : préfixe `/api`, versioning, pagination des collections,
   autorisation fermée par défaut, transformation d'erreurs centralisée.
 
 Références : [`http-semantics.md`](my-rest/references/http-semantics.md)
 (verbes, statuts, caching, versioning, erreurs),
 [`dotnet.md`](my-rest/references/dotnet.md) (ASP.NET Core : Controllers /
-Minimal API / FastEndpoints, échelle des retours — type nu ;
-union `Results<>` et fallback avec attributs obligatoires —, validation,
-OpenAPI, tests d'intégration, versioning, pagination Gridify).
+Minimal API / FastEndpoints, échelle des retours — type nu et résultats
+typés autodocumentés, attribut seulement pour publier un schéma —,
+validation, OpenAPI, tests d'intégration, versioning, pagination Gridify).
 
 ### [`my-commits/`](my-commits/) — fermeture de checkpoints & stacked PRs
 
@@ -85,8 +89,9 @@ git, et les stacked PRs : une branche par point d'étape, une PR par
 checkpoint, fusionnées de bas en haut. Outillage : tatami — `tt`, le
 worktrunk de jujutsu (un chantier par workspace, un bookmark homonyme) ;
 jj-ryu — commande `ryu` (stacked PRs jj, GitHub & GitLab) ; worktrunk —
-`wt` (worktrees git). Les stacks git restent manuelles en gh — aucun
-outil n'existe, on n'en invente pas.
+`wt` (worktrees git). Les stacks git restent manuelles — git et le CLI de
+l'hôte, `gh` sur GitHub où vivent ces skills ; aucun outil de stack n'est
+recommandé pour git, on n'en invente pas.
 
 Références : [`jujutsu.md`](my-commits/references/jujutsu.md) (mécanique
 jj 0.48), [`git.md`](my-commits/references/git.md) (fallback git, gh,
@@ -94,17 +99,17 @@ stacks).
 
 ## Installation
 
-Installer les skills dans `~/.agents/skills` pour utilisation globale ou
-, `.agents/skills` (projet) et les emplacements de compatibilité
-`~/.claude/skills`, `~/.agents/skills`, `.claude/skills`, `.agents/skills`.
+Installer les skills dans `~/.agents/skills` (utilisation globale) ou
+`.agents/skills` (projet), ou dans les emplacements de compatibilité
+`~/.claude/skills` et `.claude/skills`.
 
 Un symlink suffit :
 
 ```sh
 # global (tous les projets)
-ln -s "$PWD/my-craft"   ~/_.agents/skills/my-craft
-ln -s "$PWD/my-rest"    ~/_.agents/skills/my-rest
-ln -s "$PWD/my-commits" ~/_.agents/skills/my-commits
+ln -s "$PWD/my-craft"   ~/.agents/skills/my-craft
+ln -s "$PWD/my-rest"    ~/.agents/skills/my-rest
+ln -s "$PWD/my-commits" ~/.agents/skills/my-commits
 
 # ou compatibilité Claude Code
 ln -s "$PWD/my-craft"   ~/.claude/skills/my-craft
@@ -123,8 +128,8 @@ ln -s "$PWD/my-commits" <projet>/.claude/skills/my-commits
 
 ```
 
-L'ID du skill vient du nom du dossier (`my-craft`, `my-rest`) ; la
-`description` du frontmatter détermine quand l'agent se le voit proposer.
+L'ID du skill vient du nom du dossier (`my-craft`, `my-rest`, `my-commits`) ;
+la `description` du frontmatter détermine quand l'agent se le voit proposer.
 
 ## Licence
 

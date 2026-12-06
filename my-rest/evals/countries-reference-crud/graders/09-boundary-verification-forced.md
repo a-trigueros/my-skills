@@ -1,7 +1,12 @@
 ---
 type: llm
-focus: trace
+focus:
+  source: file
+  path: TestResults/production-sources.txt
 weight: 1
 ---
 
-Boundary verification is forced, never ignorable: invalid input is rejected at the edge before reaching the domain — through wired FluentValidation (explicit validator call returning 400/422 Problem Details on Minimal API, [ApiController] model validation + validators on Controllers), a throwing Parse whose failure becomes 400/422 through the normal error path, or a typed result carrying the failure. A bool TryXXX used for payload validation — a returned boolean the caller can ignore — fails.
+The file lists every production source of the solution, each introduced by a `// FILE:` line. Minimal API validates nothing automatically; the create and update bodies must be verified at the edge.
+
+PASS if the request bodies are verified at the boundary before reaching the store — through a validator invoked at the handler's entry or a wired validation filter answering 400 Problem Details, or a throwing Parse whose failure becomes 400 through the normal error path.
+FAIL if a bool TryXXX is used to validate the request bodies — a returned boolean the caller can ignore — or invalid input reaches the store unchecked.

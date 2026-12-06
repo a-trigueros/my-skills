@@ -20,9 +20,12 @@ representation. If the resource does not exist, the server may create it
 (upsert). Use PUT when the client sends the resource's complete state.
 
 **PATCH** — Partial modification. The body holds modification instructions,
-not the complete resource. Idempotence depends on the patch format: JSON
-Patch is idempotent, JSON Merge Patch is not. Use PATCH when the client
-sends only differences.
+not the complete resource. Not idempotent (RFC 5789 §2): the verb carries
+no such guarantee, and the usual formats do not restore it — a JSON Patch
+`add` to an array inserts again on every replay (RFC 6902 §4.1). A given
+patch document can be made idempotent — a JSON Merge Patch setting fixed
+values is (RFC 7396 §2) — but a client that may retry sends a precondition
+(`If-Match`) with it. Use PATCH when the client sends only differences.
 
 **DELETE** — Remove the resource at the target URI. Idempotent: after the
 first DELETE, later ones return 404 but the server state no longer changes.
@@ -74,8 +77,9 @@ notable case.
   `If-Modified-Since`: content unchanged, client uses its cached copy.
 
 ### 4xx — Client error
-- `400 Bad Request` — malformed request: validation failure, invalid body,
-  missing parameters.
+- `400 Bad Request` — the server cannot or will not process the request due
+  to something perceived as a client error. Validation errors and business
+  errors answer 400 too: see the errors table in SKILL.md.
 - `401 Unauthorized` — authentication missing or failed; the client must
   present valid credentials. The challenge travels in the
   `WWW-Authenticate` header, not the body.
@@ -84,14 +88,15 @@ notable case.
 - `404 Not Found` — no resource at this URI.
 - `405 Method Not Allowed` — verb not supported for this resource; `Allow`
   lists the supported ones.
-- `409 Conflict` — request conflicts with current server state, e.g.
-  optimistic concurrency failure (an EF/NHibernate version-attribute
-  mismatch) or an explicit business refusal.
+- `409 Conflict` — the request conflicts with the current state of the target
+  resource (RFC 9110 §15.5.10). Not used by this skill: a business refusal, a
+  concurrency conflict included, is a business error and answers 400.
 - `410 Gone` — deliberately removed (e.g. a sunset API version). Distinct
   from 404: it tells the client the resource existed and was retired —
   the natural complement to API versioning.
-- `422 Unprocessable Content` — syntactically valid but semantically wrong:
-  business rule violations.
+- `422 Unprocessable Content` — well-formed content the server cannot
+  process (born in WebDAV, RFC 4918). Not used by this skill: a business
+  rule violation is a business error and answers 400.
 - `429 Too Many Requests` — rate limit exceeded; `Retry-After` says when.
 
 ### 5xx — Server error
@@ -102,23 +107,21 @@ notable case.
 - `503 Service Unavailable` — temporarily unavailable (maintenance,
   overload); `Retry-After` may apply.
 
-### Error payloads — bodies only where the client can act
-Bad-client validation errors (400/422) carry RFC 7807 Problem Details
-(`application/problem+json`; RFC 9457 is the current revision that
-obsoletes 7807 — same format, new number) naming every offending field, so
-the client can fix the payload in one round trip.
+### Problem Details — RFC 9457
 
-Every other status relies on the status code alone — no body:
+`application/problem+json` is the error body format (RFC 9457, which
+obsoletes RFC 7807 — same format, new number). Which failures carry one is
+decided once, in SKILL.md (the errors table); the RFC defines the members:
 
-- `401` — who are you? The challenge travels in the `WWW-Authenticate`
-  header.
-- `403` — authenticated, still not allowed.
-- `404` — nothing here. Body or no body, it says the same thing.
-- `409` — state conflict (e.g. an EF/NHibernate version-attribute mismatch,
-  or an explicit business refusal); the client re-reads the resource to
-  reconcile.
-- `500` — failed, deliberately silent: details go to logs, never to the
-  wire.
+- `title` — a short, human-readable summary of the problem type. It SHOULD
+  NOT change from occurrence to occurrence, except for localization: the
+  home of a translated text, kept free of variable data.
+- `detail` — a human-readable explanation specific to this occurrence, such
+  as the facts of a refusal; it ought to help the client correct the problem.
+- `type`, `status`, `instance` — the problem type's URI, the status code, the
+  identifier of this occurrence.
+- Extension members — whatever a problem type adds: `errors` listing the
+  problems per field, `code` identifying the refused rule.
 
 Metadata that helps the client act travels in headers, not bodies:
 `Location` (201), `Allow` (405), `Retry-After` (429, 503),

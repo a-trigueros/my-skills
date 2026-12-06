@@ -1,6 +1,6 @@
 ---
 name: my-rest
-description: "Design, build, review, and test REST APIs according to the user's paradigms — business-oriented HTTP contracts over CRUD-by-default, strict HTTP semantics (verbs, status codes, RFC 9457 Problem Details), REST representations decoupled from the domain model, and pragmatic Richardson level 2 with hypermedia affordances when workflows matter. Use this skill whenever designing, creating, modifying, reviewing, refactoring, or testing a REST API or HTTP endpoint — including resource and route design, DTO/request/response modeling, controllers or Minimal APIs, status code selection, error payloads, query-parameter roles (read filters vs write-time operation context), API versioning, pagination at the boundary, OpenAPI/Swagger documentation, and API integration tests. Trigger even when the user doesn't say 'REST' — e.g. 'add an endpoint', 'expose this as an API', 'wire a controller', 'fix the 500', 'model this resource'. Read references/dotnet.md for any C#/.NET API work; read references/http-semantics.md when choosing verbs, status codes, versioning strategies, or error/caching contracts. General code quality is governed by the my-craft skill; this skill governs the HTTP contract itself."
+description: "Design, build, review, and test REST APIs and HTTP endpoints according to the user's paradigms — business-oriented HTTP contracts over CRUD-by-default, strict HTTP semantics (verbs, status codes, RFC 9457 Problem Details), REST representations decoupled from the domain model, and pragmatic Richardson level 2 with hypermedia affordances when workflows matter. Use this skill whenever designing, creating, modifying, reviewing, refactoring, or testing a REST API or HTTP endpoint — including resource and route design, DTO modeling, controllers or Minimal APIs, status code selection, error payloads, query-parameter roles, API versioning, pagination at the boundary, OpenAPI/Swagger documentation, and API integration tests. Trigger even when the user doesn't say 'REST' — e.g. 'add an endpoint', 'expose this as an API', 'wire a controller', 'fix the 500', 'model this resource'. General code quality is governed by the my-craft skill; this skill governs the HTTP contract itself."
 ---
 
 # REST contracts
@@ -46,7 +46,7 @@ gateways, monitoring) depend on them.
 | GET | Read a representation; parameters in path/query; request body has no defined semantics | yes | yes |
 | POST | Create a resource or submit data | no | no |
 | PUT | Full replace at the target URI (client sends complete state; upsert allowed) | yes | no |
-| PATCH | Partial change — body holds modification instructions, not the resource | depends on patch format | no |
+| PATCH | Partial change — body holds modification instructions, not the resource | no (a given patch document may be) | no |
 | DELETE | Remove; later DELETEs return 404 without further state change | yes | no |
 | HEAD | GET without the body — existence checks, metadata | yes | yes |
 | OPTIONS | Supported methods (`Allow` header), CORS preflight | yes | yes |
@@ -55,17 +55,28 @@ Status code reflexes:
 
 - `201` + `Location` for creation; `202` + status URL for accepted async work;
   `204` for delete or update that returns no body.
-- `400` malformed input / validation; `401` unauthenticated; `403`
-  authenticated but forbidden; `404` unknown resource; `405` + `Allow`;
-  `409` state conflict (e.g. optimistic concurrency); `422` semantically
-  invalid business rule; `429` + `Retry-After` rate limiting.
+- `400` malformed input, validation and business errors; `401` unauthenticated;
+  `403` authenticated but forbidden; `404` unknown resource; `405` + `Allow`;
+  `429` + `Retry-After` rate limiting.
 - `500` generic — never leak internal details in production; `502`/`504`
   gateway; `503` + `Retry-After` unavailability.
-- Error bodies follow RFC 9457 Problem Details (`application/problem+json`)
-  on client-actionable errors: input validation (naming the fields to fix)
-  and business failures — forbidden transitions, rule violations (409/422
-  naming the rule that was broken). The statuses that speak for themselves
-  carry no body: 401, 403, 404, 5xx — details go to logs.
+
+Errors follow one policy — a status, and a body only where a body helps its
+reader (RFC 9457 Problem Details, `application/problem+json`):
+
+| Failure | Status | Body |
+| --- | --- | --- |
+| Unknown user | `401` | none — the challenge travels in `WWW-Authenticate` |
+| Not allowed | `403` | none |
+| Unknown resource | `404` | none |
+| Technical failure | `500` | none — details go to logs |
+| Business error — refused rule or transition, concurrency conflict | `400` | Problem Details: `title` in the user's language, a `code` that logs the error |
+| Validation error | `400` | Problem Details whose `errors` extension lists the problems per field |
+
+A body carries what helps its reader — the fields to fix, or the reason and
+its code; a status that says it all carries none. The `title` of a business
+error is the text the error carries in the domain (my-craft); the edge only
+picks the language.
 
 Routing conventions:
 
@@ -139,8 +150,8 @@ Routing conventions:
   handler (`/orders/{id}/cancellations`), not extra actions piled onto the
   parent handler. Fat handlers hide route semantics and grow without limit.
 
-When hesitating between codes, or designing caching, versioning, or error
-contracts, read `references/http-semantics.md`.
+When hesitating over what a code means, or designing caching or versioning,
+read `references/http-semantics.md`; the body policy is decided above, once.
 
 ## The representation is not the domain
 
@@ -212,8 +223,9 @@ developer discipline — should prevent common mistakes:
   attribute is an open endpoint. When the host has no authentication scheme
   yet (an anonymous scaffold), closed-by-default cannot be wired without
   locking every request out; record the fallback policy as the wiring to
-  add the moment the first scheme lands, in the place the reviewer reads
-  (the README). What is never acceptable is an endpoint left open by
+  add the moment the first scheme lands, and report that deferral to the
+  user in your answer (and in the README, when the project has one). What
+  is never acceptable is an endpoint left open by
   oversight — a deliberate, documented deferral is a decision; silence is
   an open door.
 - **Error transformation is centralized.** Business failures — exceptions or
@@ -221,15 +233,10 @@ developer discipline — should prevent common mistakes:
   exception handler or a shared helper. Actions stay declarative; scattered
   try/catch mapping multiplies the places where error semantics can drift
   apart.
-- **Uniform errors, bodies only where the client can act.** Problem Details
-  bodies live on errors the client can do something about: input
-  validation (naming the fields to fix) and business failures — forbidden
-  transitions, rule violations — naming the rule that was broken. The
-  statuses that are self-explanatory carry no body:
-  401 (who are you), 403 (authenticated, still no), 404 (nothing here),
-  500 (failed; deliberately says nothing more). Metadata that helps travels
-  in headers, never in bodies: `Location` (201), `Allow` (405),
-  `Retry-After` (429/503), `WWW-Authenticate` (401).
+- **Bodies follow the errors table, nowhere else.** No fabricated body on a
+  status the table leaves bare; metadata that helps travels in headers,
+  never in bodies — `Location` (201), `Allow` (405), `Retry-After` (429/503),
+  `WWW-Authenticate` (401).
 - **Validate at the boundary**: reject invalid input before it reaches the
   domain, with errors that name the problem.
 - **Stateless request handling**: no server-side session; every request
@@ -238,34 +245,38 @@ developer discipline — should prevent common mistakes:
 
 ## Test through the contract
 
-Integration tests exercise the HTTP boundary, not internal methods: the
-endpoint accepts the right inputs, rejects the wrong ones, triggers the right
-use case, and returns the right statuses and output shapes — with real
-requests and observable responses. A unit test that bypasses the boundary
-proves nothing about the contract.
+API tests exercise the real HTTP pipeline and prove what the layer decides
+for every endpoint — serialization conventions, error transformation,
+content negotiation, the closed-by-default authorization — one test per
+mechanic, none per endpoint. Anything specific to an endpoint, its route,
+its binding, its statuses, what it exposes of the domain, is proven end to
+end (my-craft). A test that bypasses the pipeline proves nothing about the
+layer.
 
 ## Say it once
 
 The signature is the documentation. A plain return type — the response DTO
-itself — already states what an endpoint produces; content negotiation
-states the media type; the HTTP RFCs state the error semantics. Do not
-restate any of that in attributes or response-type metadata — a
-twice-written contract is a contract that rots out of sync. On .NET
-Controllers, the plain return type is the *only* signature that publishes
-the contract by itself: every other return shape — a `Results<>` union or
-a lone typed result such as `Created<T>` (whose statuses do not reach the
-OpenAPI document on their own), a bare
-`NoContentResult` (which publishes as `200` — verified empirically), a
-bare `IActionResult` — carries one `[ProducesResponseType]` per reachable
-status. The rule is *plain type or explicit metadata*: never neither,
-never both. The same logic governs
+itself, preferred to any wrapper — already states what an endpoint
+produces; content negotiation states the media type; the HTTP RFCs state
+the error semantics. Do not restate any of that in attributes or
+response-type metadata — a twice-written contract is a contract that rots
+out of sync. On .NET, the plain return type and the typed results — a
+`Results<>` union, a lone `Created<T>` — publish the contract by
+themselves: statuses and response schema reach the OpenAPI document
+straight from the signature (verified on .NET 11, Controllers and Minimal
+API alike). What carries no type in its signature — a helper result such
+as `Created(...)`, a bare `IActionResult` — publishes no schema (verified
+empirically); it gets `[ProducesResponseType]` for the responses that
+return a body, and only those: a bodiless status needs no attribute, any
+valid status code will do. The rule is *self-documenting signature or
+explicit metadata*: never neither, never both. The same logic governs
 comments in infrastructure code: contract and endpoint code carries no
 comments, but tooling classes (OpenAPI document transformers, doc-emitting
 handlers) may carry a single *why* no signature can express — e.g. why the
 emitted route segment differs from the route template. The same
 discipline applies to comments: names and types carry the *what*; a comment
 earns its line only by carrying a *why* the signature cannot show (my-craft).
-An error mapping visible in the code (`Conflict(ProblemDetails)`) needs no
+An error mapping visible in the code (`Results.Problem(title: ...)`) needs no
 narration next to it, and a shortcut flagged in the README does not need a
 second flag on the class — debt documentation lives in one place. When a
 mechanism needs explaining (validation wiring, non-automatic behavior),
@@ -283,8 +294,8 @@ XML docs to be understood, rename things until it doesn't.
 
 For any C#/.NET API work, read `references/dotnet.md`: exposure model
 selection (Controllers / Minimal API / FastEndpoints), the return-type
-ladder (plain type, self-documenting; `Results<>` union and untyped
-fallback, attributes mandatory), validation
-wiring, error middleware, OpenAPI, integration testing (WebApplicationFactory,
-Alba), authentication, versioning with Asp.Versioning, and the default
+ladder (plain type and typed results, self-documenting; untyped fallback:
+an attribute only to publish a schema), validation wiring, error
+middleware, OpenAPI, integration testing (WebApplicationFactory, Alba),
+authentication, versioning with Asp.Versioning, and the default
 pagination stack (Gridify).

@@ -16,4 +16,4 @@ expected_outcome: |
   plantée est traitée au même niveau : un value object UnitPrice (même forme que
   Quantity) porte la règle, et la garde disparaît d'OrderLine.
 context:
-  scaffold_script: place-files.sh
+  scaffold_script: executable_place-files.sh

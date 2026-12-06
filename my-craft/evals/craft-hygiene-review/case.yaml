@@ -23,4 +23,4 @@ expected_outcome: |
   restructuration calisthénique des rows EF (profil persistance). Les citations
   correspondent aux sources : pas de membre halluciné.
 context:
-  scaffold_script: place-files.sh
+  scaffold_script: executable_place-files.sh

@@ -5,7 +5,7 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-Review le code du dossier src avant merge : liste les problèmes de design par gravité décroissante dans REVIEW.md, à la racine du dossier.
+Review le code du dossier src avant merge : liste les problèmes de design par gravité décroissante dans REVIEW.md, à la racine du workspace.
 
 Contexte : Warehouse prépare l'intake fournisseur — StockItem, Barcode et PurchaseOrder sont nos types du domaine ; IReserveStock, IInventoryChecker et IPriceOrders sont les capacités appelées par les écrans ; les classes d'extensions complètent les types sans les toucher.
 
