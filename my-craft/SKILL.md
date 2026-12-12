@@ -69,7 +69,10 @@ can verify a property, the build must fail without it.
 - **Make illegal states unrepresentable.** When a value can be invalid, prefer
   a type that cannot hold the invalid state over validation that runs later.
   Each impossible state is a bug that will never exist, a test that is not
-  needed, a support ticket that never opens.
+  needed, a support ticket that never opens. Enumerables take part: a
+  collection property is never null — initialized at construction, an empty
+  collection at worst. Null is not an empty collection; the null checks that
+  grow around it in consumers are compensation the constructor owes.
 - **Fix at the source, never compensate downstream.** When an invariant is
   violated, the fix lands where the invalid state was born — the type, the
   rule — not in code that patches around the damage after the fact.

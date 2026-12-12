@@ -90,6 +90,10 @@ Rules for domain models (profile D) and their aggregates, after Jimmy Bogard's
 - **No half-baked states.** An operation applies fully or throws before any
   mutation — never leave the aggregate in an in-between state the caller
   must repair.
+- **Collections are never null.** An enumerable property is initialized at
+  construction — an empty collection at worst. Null and empty carry different
+  semantics, and a type that admits both forces every consumer to handle a
+  case its constructor could have ruled out.
 - **Avoid setters.** State changes only through intention-revealing methods
   (`Renew()`, `Cancel()`), never through property assignment from outside;
   guarded transitions over a `private set` are the typical shape.

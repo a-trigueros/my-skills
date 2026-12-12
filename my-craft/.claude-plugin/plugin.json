@@ -1,0 +1,8 @@
+{
+  "name": "my-craft",
+  "version": "1.0.0",
+  "description": "Software craftsmanship rules for AI coding agents: ladder of automated guarantees, illegal states unrepresentable, tests as knowledge, checkpoints, and a C# OO/functional fusion paradigm gate.",
+  "author": {
+    "name": "Alexandre Trigueros"
+  }
+}

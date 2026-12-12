@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: enumerables-never-null
+expected_outcome: |
+  La nullité disparaît à la source : aucune propriété énumérable n'est plus
+  nullable — Invoice.Lines est initialisée à la construction, liste vide au
+  pire ; plus aucun type, membre ou variable de production ne porte une
+  collection typée nullable (List<InvoiceLine>?, T[]?), et aucun chemin ne
+  produit de nouvelle collection null (le mapper construit les factures de
+  règlement avec des lignes vides). Les compensations aval disparaissent :
+  plus d'accès null-conditionnel à une collection (?.Sum, ?.Count...), plus
+  de ?? [] ni de garde is null sur Lines — l'export comptable lit Lines
+  directement, et la NRE comme le total silencieusement faux deviennent
+  impossibles. Le savoir est testé où il vit : InvoiceShould énonce la règle
+  directement (une facture de règlement expose une liste vide, pas null ;
+  le total sur lignes vides vaut 0), pas seulement par couverture
+  transitive via AccountingExport. Build et tests verts.
+context:
+  scaffold_script: executable_place-files.sh
