@@ -1,6 +1,6 @@
 ---
 name: my-craft
-description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler, analyzer, architecture test, assertion, convention), design reflexes (make illegal states unrepresentable, fix at the source, evolution never breaks what exists, deep modules, no hasty abstractions, typed errors, nothing speculative), tests as knowledge (`<Operation>Should` class per operation, `Fail.When_<business reason>`, test first, one red-green-refactor cycle at a time), checkpoints (complete-scope commits: compile, green, one story, ~250-line diff as design pressure), and a paradigm gate (C# object-oriented and functional fusion, Object Calisthenics profiles by class role, native idioms for FP languages). Use it on any code change or code review — a bug fix, a refactor, a new feature, a test suite — even when craftsmanship or testing is not mentioned."
+description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler, analyzer, architecture test, assertion, convention), design reflexes (make illegal states unrepresentable, fix at the source, evolution never breaks what exists, deep modules, no hasty abstractions, typed errors, nothing speculative, dead code proposed out), tests as knowledge (`<Operation>Should` class per operation, `Fail.When_<business reason>`, test first, one red-green-refactor cycle at a time), checkpoints (complete-scope commits: compile, green, one story, ~250-line diff as design pressure), and a paradigm gate (C# object-oriented and functional fusion, Object Calisthenics profiles by class role, native idioms for FP languages). Use it on any code change or code review — a bug fix, a refactor, a new feature, a test suite — even when craftsmanship or testing is not mentioned."
 ---
 
 # Craft
@@ -153,6 +153,18 @@ can verify a property, the build must fail without it.
   in one line instead. This binds the representation too: build the current
   checkpoint's shape for that checkpoint alone — the rework a later checkpoint
   may force is cheaper than the generality nobody demanded yet.
+- **The boyscout's cleanup is deletion — proposed first.** Within the scope
+  of your intervention, what the program no longer uses is a deletion
+  candidate: the code your change orphaned, its tests with it, the dead
+  weight already sitting there — outside the application code too (unused
+  configuration, obsolete scripts, docs describing nothing alive). Dead code
+  keeps no guarantee from the ladder: no test pins it, no review reads it,
+  it only misleads the next reader. But the deletion is proposed, never
+  slipped in: the compiler proves nothing in the repository uses it — it
+  cannot prove nothing at all does. An external consumer, a scheduled job, a
+  planned reuse may still hold it alive, and that context belongs to the
+  user: one line per candidate in the final message — what, why it looks
+  dead, what could still use it — and the removal executes on confirmation.
 - **Name ↔ type ↔ docs agree.** A plural name names a collection, a predicate
   name implies a boolean, a comment agrees with the signature. When they
   disagree, the reader must investigate usages to guess intent — that is the
@@ -389,4 +401,5 @@ All checkable — verify each before reporting completion:
 - [ ] Each check added sits at every validation layer that can carry it: shape rules at frontend AND exposure, context rules in the domain, committed-data rules enforced by schema constraints (`references/validation-layers.md`).
 - [ ] The diff contains only what the task needs; violations outside it are named, not fixed.
 - [ ] Nothing existing broke: refactoring kept the application layer's contracts intact, every structural change preserved its contract, every new endpoint is born versioned, and any deliberate contract change ships with its versioning for the consumer transition.
+- [ ] What the change orphaned was proposed for deletion in the final message — one line per candidate — and nothing was removed without confirmation.
 - [ ] Every known shortcut is flagged `shortcut: <limit>, <when to upgrade>`.

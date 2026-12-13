@@ -19,7 +19,11 @@ génération de code, dans tout langage. Encode :
   couche application, une modification structurelle préserve son contrat,
   et un nouvel endpoint naît versionné pour laisser aux consommateurs la
   latitude de faire la transition —, modules profonds, pas
-  d'abstraction hâtive (règle des trois), rien de spéculatif, erreurs qu'on
+  d'abstraction hâtive (règle des trois), rien de spéculatif, règle du
+  boyscout — ce que le programme n'utilise plus dans ton périmètre est
+  proposé à la suppression, jamais supprimé en silence : un consommateur
+  externe peut encore le tenir en vie, y compris hors du code applicatif —,
+  erreurs qu'on
   est obligé de traiter (jamais de bool de succès) — le domaine lève une
   erreur qui porte un code, ses faits et un texte pour l'utilisateur,
   l'appelant décide : on ne catche que si l'on sait quoi en faire
