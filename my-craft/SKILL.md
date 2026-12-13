@@ -376,7 +376,9 @@ profile**: one paradigm, not two gates.
 - **DDD layering** → read `references/ddd.md` when the codebase follows DDD:
   who does what among application service, aggregate, domain service,
   repository, query service, and where each kind of change lands — command
-  path, query path.
+  path, query path — and how the persistence model says where the aggregate
+  ends: navigation properties inside the aggregate, other aggregates by
+  identifier.
 - **C# / .NET** → read `references/csharp.md`: build hygiene, type
   comparison, resource ownership, validation layering, value objects,
   exceptions, time injection, persistence concurrency, log policy, naming,
@@ -402,4 +404,5 @@ All checkable — verify each before reporting completion:
 - [ ] The diff contains only what the task needs; violations outside it are named, not fixed.
 - [ ] Nothing existing broke: refactoring kept the application layer's contracts intact, every structural change preserved its contract, every new endpoint is born versioned, and any deliberate contract change ships with its versioning for the consumer transition.
 - [ ] What the change orphaned was proposed for deletion in the final message — one line per candidate — and nothing was removed without confirmation.
+- [ ] The persistence model keeps navigation properties inside the aggregate and references other aggregates by identifier.
 - [ ] Every known shortcut is flagged `shortcut: <limit>, <when to upgrade>`.

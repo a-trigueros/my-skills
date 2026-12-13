@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: navigations-inside-the-aggregate
+expected_outcome: |
+  Le modèle EF dit où s'arrête l'agrégat : Order ne porte plus de navigation
+  vers Customer — le client est référencé par son identifiant (CustomerId
+  persisté, scalaire ou relation sans navigation), plus aucun AutoInclude ni
+  proxy ne tire l'agrégat voisin dans chaque chargement, et Customer reste un
+  agrégat à part entière avec son DbSet. Les navigations internes restent :
+  les lignes de la commande continuent de se charger avec elle. La frontière
+  est prouvée au niveau persistance : un test sauvegarde et recharge une
+  commande par SQLite — les lignes et le CustomerId font l'aller-retour, et
+  la commande rechargée ne ramène pas l'objet client ; le client reste
+  atteignable par son identifiant quand un cas d'usage le demande. Build et
+  tests verts.
+context:
+  scaffold_script: executable_place-files.sh

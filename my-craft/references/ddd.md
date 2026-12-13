@@ -35,3 +35,24 @@ step the handler performs itself. Reads bypass aggregates: a query handler
 goes through the query service straight to DTOs, never through a repository
 and an aggregate. A repository contract lives in the domain, its
 implementation in infrastructure.
+
+## Modeling the aggregate for the ORM
+
+The persistence model says where the boundary sits, or it says nothing.
+When an ORM maps an entity, the model itself must draw the aggregate:
+
+- **Navigation properties stay inside the aggregate.** The entities that
+  compose it — the root and its children — navigate each other: they are
+  the one consistency unit the ORM loads and saves together.
+- **Everything else is an external identifier.** A relation to an object
+  outside the aggregate — another aggregate, an entity another boundary
+  owns — is modeled as the identifier it references: a `CustomerId` scalar
+  the ORM maps as data, never a navigation property. The application layer
+  resolves the identifier into the object when a use case needs it — an
+  explicit load, not a navigation the model keeps offering.
+
+The price of a cross-boundary navigation is paid at every load: the ORM
+drags a foreign aggregate into the unit of work — lazy-load traps, cascade
+deletes reaching neighbors, an order that silently edits the customer, a
+change no aggregate guards. The identifier keeps the boundary legible in
+the model itself: what a load may touch is what the graph contains.
