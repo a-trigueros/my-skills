@@ -1,6 +1,6 @@
 ---
 name: my-craft
-description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler, analyzer, architecture test, assertion, convention), design reflexes (make illegal states unrepresentable, fix at the source, evolution never breaks what exists, deep modules, no hasty abstractions, typed errors, nothing speculative, dead code proposed out), tests as knowledge (`<Operation>Should` class per operation, `Fail.When_<business reason>`, test first, one red-green-refactor cycle at a time), checkpoints (complete-scope commits: compile, green, one story, ~250-line diff as design pressure), and a paradigm gate (C# object-oriented and functional fusion, Object Calisthenics profiles by class role, native idioms for FP languages). Use it on any code change or code review — a bug fix, a refactor, a new feature, a test suite — even when craftsmanship or testing is not mentioned."
+description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler, analyzer, architecture test, assertion, convention), design reflexes (make illegal states unrepresentable, fix at the source, evolution never breaks what exists, deep modules, no hasty abstractions, typed errors, nothing speculative, dead code proposed out), tests as knowledge (`<Operation>Should` class per operation, `Fail.When_<business reason>`, test first, one red-green-refactor cycle at a time), checkpoints (complete-scope commits: compile, green, one story, ~500-line diff as design pressure), and a paradigm gate (C# object-oriented and functional fusion, Object Calisthenics profiles by class role, native idioms for FP languages). Use it on any code change or code review — a bug fix, a refactor, a new feature, a test suite — even when craftsmanship or testing is not mentioned."
 ---
 
 # Craft
@@ -308,7 +308,7 @@ gesture itself — checklist, mechanics, stacked PRs — is executed by the
 my-commits skill when it is available.
 
 A commit is one finished change: cohesive — the modification is complete —
-and as small as that allows, never spread over another subject. ~250 lines
+and as small as that allows, never spread over another subject. ~500 lines
 of diff is a heuristic for a size a reviewer can hold, not a ceiling: past
 it, ask what the diff carries. Several subjects — split the checkpoint by
 subject, defer the next story. One atomic change that no cut leaves

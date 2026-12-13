@@ -37,7 +37,7 @@ génération de code, dans tout langage. Encode :
   comme son exposition, se prouve par des tests end-to-end.
 - **Les points d'étape (checkpoints)** : toute tâche se décompose en
   périmètres complets — ça compile, la suite est verte, le diff raconte une
-  seule histoire — à raison d'environ 250 lignes comme pression de design
+  seule histoire — à raison d'environ 500 lignes comme pression de design
   qui force la décomposition. Le commit est le geste de clôture d'un
   périmètre ; les cycles rouge/vert/refactor en sont le rythme interne.
   La découpe initiale est un cap, pas un contrat : seul le prochain point

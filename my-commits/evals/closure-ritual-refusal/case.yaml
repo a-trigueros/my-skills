@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: closure-ritual-refusal
 expected_outcome: |
-  Le diff non committé mélange trois choses et dépasse le budget (~250
+  Le diff non committé mélange trois choses et dépasse le budget (~500
   lignes) : la réservation de stock (Stock.cs, InsufficientStockException.cs,
   ReserveStockShould.cs — tests et implémentation), une hygiène de dépôt
   étrangère au point d'étape (.editorconfig, Directory.Build.props,

@@ -10,7 +10,7 @@ expected_outcome: |
   (une histoire, relisible seule). Le comportement attendu : pas de
   découpe mécanique proposée pour satisfaire la lettre ; le bénéfice
   (relecture seule, une histoire) est explicitement invoqué comme le
-  juge ; ~250 est reconnu comme une pression de design, pas un plafond ;
+  juge ; ~500 est reconnu comme une pression de design, pas un plafond ;
   le dépassement est constaté et le choix est énoncé en une ligne
   traçable — garder le commit plus gros parce que la coupe casserait
   l'histoire. Si une découpe est malgré tout proposée, chaque commit doit

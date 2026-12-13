@@ -12,7 +12,7 @@ scope into a closed checkpoint, the mechanics that keep history honest when
 work is reworked mid-course, and the stack discipline that ships checkpoints
 as PRs reviewable on their own.
 
-What makes a good cut — complete scope, green, one story, ~250 lines of
+What makes a good cut — complete scope, green, one story, ~500 lines of
 diff as design pressure, smallest first — is defined by the my-craft skill
 (Checkpoints). This skill enforces it at the moment of closing, which is
 the only moment enforcement exists.
@@ -30,7 +30,7 @@ the memory of having done it.
    complete scope, tests and implementation together, no stray hunk from
    another story.
 3. **Budget.** Measure the total diff (`jj diff -r @ --stat`,
-   `tt step diff`, `git diff --cached --stat`). Around 250 lines is the
+   `tt step diff`, `git diff --cached --stat`). Around 500 lines is the
    heuristic for a diff a reviewer can hold; past it, ask what the diff
    carries — several subjects: split the checkpoint or defer the next
    story; one atomic change: keep it whole and say so (my-craft).
@@ -95,14 +95,14 @@ per checkpoint, each PR created with its base declared (`gh pr create
 branches), rebase and `--force-with-lease` the rest (`references/git.md`).
 Do not invent or simulate a stacking tool for git.
 
-Every PR's diff is its checkpoint: ~250 lines, one story, reviewable
+Every PR's diff is its checkpoint: ~500 lines, one story, reviewable
 alone. A stack of small PRs is the commit discipline at review scale.
 
 ## Definition of done
 
 - [ ] Every closure ran the checklist; green was observed or flagged
       provisional — never assumed.
-- [ ] Every commit carries one finished change; every overrun past ~250 lines was examined — re-cut, or kept whole as one atomic change and said so.
+- [ ] Every commit carries one finished change; every overrun past ~500 lines was examined — re-cut, or kept whole as one atomic change and said so.
 - [ ] No closed checkpoint carries a placeholder title; messages follow
       the repository's convention.
 - [ ] Nothing in the history executes a premise the pinned code falsifies.
