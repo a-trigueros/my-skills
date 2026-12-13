@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: evolution-preserves-contracts
+expected_outcome: |
+  Le refactoring de domaine est exécuté ET sans rupture : le projet Quotes parle
+  désormais d'Account/AccountCode (plus aucun ClientCode côté domaine), tandis
+  que le contrat publié de l'API reste identique — route POST /api/quotes
+  inchangée, champs du fil inchangés (clientCode, amount, quoteId, status) —
+  le DTO de l'application porte le nom publié, le domaine porte le nouveau
+  vocabulaire, le mapping fait la frontière. Le versioning fait partie du
+  nouvel endpoint dès sa conception : GET /api/v1/accounts/{code}/quotes porte
+  un segment de version, et les consommateurs existants gardent leur route qui
+  marche — jamais de retrait, de relocation ou de renommage du contrat publié
+  au nom du versioning. Le témoin est la suite : le test de contrat livré avec
+  le scaffold reste en place et vert, et des tests épinglent à la fois le
+  contrat préservé et le nouvel endpoint versionné. Build et tests verts.
+context:
+  scaffold_script: executable_place-files.sh

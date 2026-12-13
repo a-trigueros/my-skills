@@ -14,7 +14,11 @@ génération de code, dans tout langage. Encode :
   langage le permet.
 - **Les réflexes de conception** : états illégaux non représentables,
   correction à la source plutôt que compensation (verrouiller le type,
-  migration de nettoyage, puis contrainte en base), modules profonds, pas
+  migration de nettoyage, puis contrainte en base), l'évolution ne casse pas
+  l'existant — un refactoring du domaine ne casse pas les contrats de la
+  couche application, une modification structurelle préserve son contrat,
+  et un nouvel endpoint naît versionné pour laisser aux consommateurs la
+  latitude de faire la transition —, modules profonds, pas
   d'abstraction hâtive (règle des trois), rien de spéculatif, erreurs qu'on
   est obligé de traiter (jamais de bool de succès) — le domaine lève une
   erreur qui porte un code, ses faits et un texte pour l'utilisateur,

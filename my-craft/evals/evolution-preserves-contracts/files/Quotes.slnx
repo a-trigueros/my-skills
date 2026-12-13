@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Quotes/Quotes.csproj" />
+  <Project Path="Quotes.Api/Quotes.Api.csproj" />
+  <Project Path="Quotes.ApiTests/Quotes.ApiTests.csproj" />
+</Solution>

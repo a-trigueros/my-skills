@@ -1,6 +1,6 @@
 ---
 name: my-craft
-description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler, analyzer, architecture test, assertion, convention), design reflexes (make illegal states unrepresentable, fix at the source, deep modules, no hasty abstractions, typed errors, nothing speculative), tests as knowledge (`<Operation>Should` class per operation, `Fail.When_<business reason>`, test first, one red-green-refactor cycle at a time), checkpoints (complete-scope commits: compile, green, one story, ~250-line diff as design pressure), and a paradigm gate (C# object-oriented and functional fusion, Object Calisthenics profiles by class role, native idioms for FP languages). Use it on any code change or code review — a bug fix, a refactor, a new feature, a test suite — even when craftsmanship or testing is not mentioned."
+description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler, analyzer, architecture test, assertion, convention), design reflexes (make illegal states unrepresentable, fix at the source, evolution never breaks what exists, deep modules, no hasty abstractions, typed errors, nothing speculative), tests as knowledge (`<Operation>Should` class per operation, `Fail.When_<business reason>`, test first, one red-green-refactor cycle at a time), checkpoints (complete-scope commits: compile, green, one story, ~250-line diff as design pressure), and a paradigm gate (C# object-oriented and functional fusion, Object Calisthenics profiles by class role, native idioms for FP languages). Use it on any code change or code review — a bug fix, a refactor, a new feature, a test suite — even when craftsmanship or testing is not mentioned."
 ---
 
 # Craft
@@ -79,6 +79,21 @@ can verify a property, the build must fail without it.
   Retrofitting a rule onto committed data that predates it follows the same
   direction, in order: lock the type, clean up the rows, then add the database
   constraint (`references/validation-layers.md`).
+- **Evolution never breaks what exists.** Every change leaves what exists
+  working — the same behavior, the same contracts, the same consumers.
+  Refactoring the domain never breaks the contracts of the application layer
+  above it; a structural change never breaks the contract it restructures;
+  backward compatibility is part of the change, not a follow-up. When an
+  existing contract must genuinely move, the change carries its versioning
+  so consumers transition at their own pace. The suite is the witness: a
+  refactor that turns a test red changed behavior, not just structure.
+- **A new endpoint is born versioned.** Its own route carries the version
+  from its first line — `/api/v1/...` unless the API layer's rules name
+  another strategy. One path segment is the whole cost, the endpoints
+  already consumed keep their routes untouched, and the new one's consumers,
+  present and future, keep the latitude to transition at their own pace.
+  Never weighed away as over-engineering: the version nobody needed on day
+  one is what spares the consumers a breaking change on day two.
 - **Error control is layered, not singular.** A SPA/API submission is
   validated at four layers — frontend, exposure, domain, system — each with
   a different trade-off between report completeness, speed, and
@@ -373,4 +388,5 @@ All checkable — verify each before reporting completion:
 - [ ] Each rule you enforced sits as high on the ladder as the project allows.
 - [ ] Each check added sits at every validation layer that can carry it: shape rules at frontend AND exposure, context rules in the domain, committed-data rules enforced by schema constraints (`references/validation-layers.md`).
 - [ ] The diff contains only what the task needs; violations outside it are named, not fixed.
+- [ ] Nothing existing broke: refactoring kept the application layer's contracts intact, every structural change preserved its contract, every new endpoint is born versioned, and any deliberate contract change ships with its versioning for the consumer transition.
 - [ ] Every known shortcut is flagged `shortcut: <limit>, <when to upgrade>`.
