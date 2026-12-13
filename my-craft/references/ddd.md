@@ -5,18 +5,30 @@ exactly one role, and a change lands in the block whose role it serves.
 Writes (commands) and reads (queries) are two separate paths through the
 application layer:
 
-```
-┌────────────────── Application layer ──────────────┐
-Controller ──command──▶ Application Service (command handler)
-│ │ loads/saves │ provides
-│ ▼ ▼
-│ Repository ──▶ Entity/Aggregate ◀── Domain Service │ ← Domain
-│ │
-Controller ──query────▶ Application Service (query handler)
-│ │
-│ ▼
-│ Query Service ──▶ DTO │
-└────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+    subgraph App["Application layer"]
+        Controller
+        CmdHandler["Application Service (command handler)"]
+        QueryHandler["Application Service (query handler)"]
+        QueryService["Query Service"]
+        Dto["DTO"]
+    end
+
+    subgraph Domain["Domain"]
+        Repository
+        Aggregate["Entity/Aggregate"]
+        DomainService["Domain Service"]
+    end
+
+    Controller -- command --> CmdHandler
+    Controller -- query --> QueryHandler
+    CmdHandler -- loads/saves --> Repository
+    CmdHandler -- provides --> DomainService
+    Repository --> Aggregate
+    DomainService --> Aggregate
+    QueryHandler --> QueryService
+    QueryService --> Dto
 ```
 
 | Component | Layer | Role | It knows… |
