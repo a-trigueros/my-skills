@@ -44,7 +44,12 @@ génération de code, dans tout langage. Encode :
   d'étape est détaillé, le premier est la tranche bout-en-bout la plus fine
   qui met le cap à l'épreuve, et chaque fermeture livre son apprentissage —
   une découverte qui contredit le cap remonte à l'utilisateur, jamais de
-  pivot silencieux, jamais d'exécution d'un cap falsifié.
+  pivot silencieux, jamais d'exécution d'un cap falsifié. Chaque fermeture
+  émet son digest de cinq lignes (fermé, suivant, parqué, appris, question)
+  — le contrat d'autonomie de la session : le flux continue tant que les
+  périmètres ferment complets, il s'arrête aux frontières (conflit de
+  bénéfices, prémisse falsifiée, sortie de cap, temps dépassé, pile de PRs
+  pleine).
 - **Une gate de paradigme** : profil OO fusion C# (encapsulation + style
   fonctionnel interne), profils Object Calisthenics par rôle de classe,
   idiomes propres pour les langages FP natifs.
@@ -93,8 +98,14 @@ validation, OpenAPI, tests d'intégration, versioning, pagination Gridify).
 
 Mécanique d'application de la discipline des points d'étape (régie par
 `my-craft`) : le rituel de fermeture — vert observé, une seule histoire,
-budget mesuré, prémisse vérifiée contre le code épinglé, message — la
-mécanique jj-first (describe/split/squash, rework sans honte) avec fallback
+budget mesuré, prémisse vérifiée contre le code épinglé, message portant
+le numéro du ticket en scope (`feat(ENG-482): …`, l'outil du tracker — MCP
+ou CLI — résolu depuis le projet, jamais supposé) — chaque fermeture pousse
+et soumet sa PR (draft jusqu'à CI verte, corps portant l'histoire), poste
+son digest au ticket quand il existe, l'agent ne merge jamais (arrêt à la
+merge request), plafond de cinq PRs ouvertes par workspace avec demande
+d'intervention — la mécanique jj-first (describe/split/squash, rework sans
+honte) avec fallback
 git, et les stacked PRs : une branche par point d'étape, une PR par
 checkpoint, fusionnées de bas en haut. Outillage : tatami — `tt`, le
 worktrunk de jujutsu (un chantier par workspace, un bookmark homonyme) ;

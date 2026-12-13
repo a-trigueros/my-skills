@@ -1,6 +1,6 @@
 ---
 name: my-craft
-description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler, analyzer, architecture test, assertion, convention), design reflexes (make illegal states unrepresentable, fix at the source, evolution never breaks what exists, deep modules, no hasty abstractions, typed errors, nothing speculative, dead code proposed out), tests as knowledge (`<Operation>Should` class per operation, `Fail.When_<business reason>`, test first, one red-green-refactor cycle at a time), checkpoints (complete-scope commits: compile, green, one story, ~500-line diff as design pressure), and a paradigm gate (C# object-oriented and functional fusion, Object Calisthenics profiles by class role, native idioms for FP languages). Use it on any code change or code review — a bug fix, a refactor, a new feature, a test suite — even when craftsmanship or testing is not mentioned."
+description: "Apply the user's software craftsmanship rules whenever writing, modifying, fixing, refactoring, reviewing, or generating code in any language — including small edits, tests, configs, and generated code. Encodes the ladder of automated guarantees (compiler, analyzer, architecture test, assertion, convention), design reflexes (make illegal states unrepresentable, fix at the source, evolution never breaks what exists, deep modules, no hasty abstractions, typed errors, nothing speculative, dead code proposed out), tests as knowledge (`<Operation>Should` class per operation, `Fail.When_<business reason>`, test first, one red-green-refactor cycle at a time), checkpoints (complete-scope commits: compile, green, one story, ~500-line diff as design pressure, a five-line digest at every closure), and a paradigm gate (C# object-oriented and functional fusion, Object Calisthenics profiles by class role, native idioms for FP languages). Use it on any code change or code review — a bug fix, a refactor, a new feature, a test suite — even when craftsmanship or testing is not mentioned."
 ---
 
 # Craft
@@ -315,12 +315,35 @@ subject, defer the next story. One atomic change that no cut leaves
 compilable and readable alone — keep it whole, and say so. The subjects
 decide; the size only asks the question.
 
-Each closure also delivers what it learned: what the checkpoint revealed and
-what it changes in the remaining cut — promote, demote, defer, kill. A
-discovery that contradicts the heading stops the work and is surfaced to the
-user: never a silent pivot, never the execution of a falsified heading. A
-checkpoint that kills a wrong heading is the cheapest information the method
-could buy, not lost work.
+Each closure reports to the user in five lines, the digest — each line
+bolded, a verbatim heading, an em-dash, the fact:
+
+    **Closed — what landed, where**
+    **Next — the next checkpoint's heading**
+    **Parked — what was deferred or killed**
+    **Learned — what the checkpoint revealed and what it changes in the
+    remaining cut (promote, demote, defer, kill)**
+    **Question — the one whose answer would change the plan, or "none"**
+
+The digest is emitted as its own message when the closure happens, never
+batched into a final report — a session that closed N checkpoints has
+emitted N digests by the time it ends. The learning lands in the commit
+body, as the why the diff cannot show; the digest lives in the journal and
+the PR body — traceable where the diff lives, readable where the user
+follows. A discovery that contradicts the heading stops the work
+and is surfaced to the user: never a silent pivot, never the execution of
+a falsified heading. A checkpoint that kills a wrong heading is the
+cheapest information the method could buy, not lost work.
+
+The digest is also the autonomy contract. The session keeps flowing from
+checkpoint to checkpoint while every closure is a complete scope and
+nothing contradicts the heading; it stops and hands the decision back on
+benefits in conflict, a falsified premise, drift beyond the heading, a
+blown time budget, or a full PR pile (my-commits: the pile cap). Size does
+not bound time: a checkpoint that runs past ~45 minutes without closing
+emits the digest anyway — what is open, why it resists, the re-cut it
+proposes — and when the scope cannot close, the closure is flagged
+provisional (my-commits).
 
 ## Paradigm
 
@@ -395,7 +418,7 @@ All checkable — verify each before reporting completion:
 - [ ] Tests sit in `<Operation>Should` classes; every failure case is a `When_<business reason>` method in a nested `Fail`.
 - [ ] Every application line was written to turn one red test green, after a data red.
 - [ ] The work is cut at identified checkpoints, each a complete scope — compiles, suite green, one reviewable story; one subject per commit, its size a heuristic.
-- [ ] Only the next checkpoint was ever detailed up front; each closure reported its learning and re-cut the rest; anything contradicting the heading was surfaced, not executed.
+- [ ] Only the next checkpoint was ever detailed up front; each closure reported its five-line digest and re-cut the rest; anything contradicting the heading was surfaced, not executed.
 - [ ] Behavior-bearing domain types carry their own rule-stating tests.
 - [ ] Business failures are typed exceptions or result monads — no bool success flags.
 - [ ] No knowledge you wrote is duplicated across tests; every snapshot diff was read.

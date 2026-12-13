@@ -1,0 +1,8 @@
+{
+  "name": "my-commits",
+  "version": "1.0.0",
+  "description": "The closing gesture for AI coding agents: the closure ritual (green observed, one story, measured budget, premise, message), jj-first mechanics with a git fallback, and stacked PRs — draft until CI green, never merging; the agent stops at the merge request.",
+  "author": {
+    "name": "Alexandre Trigueros"
+  }
+}

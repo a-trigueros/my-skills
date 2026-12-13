@@ -104,4 +104,13 @@ linear stack first.
 - `ryu auth github test` — verify credentials (GitHub: `gh auth token` or
   `GITHUB_TOKEN`; GitLab: `glab` or `GITLAB_TOKEN`).
 
+The cadence: every closure pushes (`tt step push`) and submits. The bottom
+PR is ready once its CI is green (`gh pr checks`); the rest stay `--draft`
+until theirs. The PR body carries the checkpoint's story — what, why, the
+learning, how to review it (`gh pr edit --body`). `gh pr merge` is not in
+this toolchain: the agent never merges — merging is the user's. Past five
+open PRs on the workspace, submission stops and the digest asks the user
+(my-commits: the pile cap). When no Git host is reachable, push what the
+environment allows and mark the submission provisional in the digest.
+
 Docs: https://github.com/dmmulroy/jj-ryu

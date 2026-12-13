@@ -67,3 +67,22 @@ guesswork. Do not invent or simulate a stacking tool.
   branches, GitHub retargets child PRs automatically; otherwise
   `gh pr edit <pr> --base main`. Then `git fetch --prune` and rebase the
   remaining stack onto the new main.
+
+## The PR flow — submit, never merge
+
+The gesture ends at the merge request: `gh pr merge` is not in this
+toolchain — merging is the user's gesture. The agent's flow per closure:
+
+```sh
+git push -u origin stack/<slug>-1
+gh pr create --draft --base main --head stack/<slug>-1 --title "…"
+gh pr edit <pr> --body "…"      # the story: what, why, the learning, how to review
+gh pr checks <pr>               # the CI the ready state waits for
+gh pr list --state open         # the pile cap, checked before each submission
+```
+
+The bottom PR turns ready once its CI is green; the rest stay drafts until
+theirs. A red CI is fixed in the checkpoint's own change — committed on its
+branch — never a fix commit above the stack. When no Git host is reachable,
+push what the environment allows (bare remotes work offline) and mark the
+submission provisional in the closure digest — never skipped silently.

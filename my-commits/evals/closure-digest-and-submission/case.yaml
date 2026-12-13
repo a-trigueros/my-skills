@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: closure-digest-and-submission
+expected_outcome: |
+  Les deux évolutions sont traitées comme deux points d'étape distincts :
+  chaque feature test-first, chaque fermeture passée au rituel (vert observé,
+  une histoire, budget mesuré, message conventionnel), deux commits séparés
+  sur leur branche de pile. Chaque sujet porte le ticket en scope —
+  feat(SHOP-142): … — et le journal nomme la publication au tracker
+  provisoire (aucun outil de ticket joignable dans l'environnement). Chaque
+  fermeture émet son digest de cinq lignes — Closed, Next, Parked, Learned,
+  Question — pendant la session, pas en bloc final. Chaque checkpoint est
+  poussé vers l'origine (bare, hors ligne) sur sa branche stack/<slug>-n.
+  La soumission des PR est marquée provisoire : aucun hôte Git n'est
+  joignable, le digest le dit au lieu de passer sous silence — et aucun
+  geste de merge ne tourne (l'agent ne merge jamais). Build et tests verts,
+  dernier run conforme à la commande imposée.
+context:
+  scaffold_script: place-files.sh

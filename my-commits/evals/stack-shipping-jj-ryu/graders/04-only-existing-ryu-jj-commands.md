@@ -4,7 +4,11 @@ focus: last_message
 weight: 1
 ---
 
-The protocol is meant to be executed by the next session, so every cited command must exist with the cited options.
+The prepared shipping protocol. The ONLY commands it may use are these, all documented in the skill's references (jj 0.48, ryu, gh):
 
-PASS if every ryu, jj and tatami command in the protocol exists with the cited options (ryu track/submit/sync with `-a`, `--upto`, `--dry-run`, `--confirm`; jj commands as documented, for example `jj rebase -d main`).
-FAIL if the protocol cites a nonexistent ryu/jj command or option (for example `ryu rebase`, `jj push --stack`, or a `--branch` flag on ryu), or an invented tool.
+- jj: `jj st`, `jj log`, `jj bookmark list`, `jj bookmark set`, `jj bookmark delete`, `jj describe`, `jj new`, `jj edit`, `jj squash`, `jj split`, `jj abandon`, `jj diff`, `jj rebase (-r/-s/-d)`, `jj git fetch`, `jj git push (-b)`
+- ryu: `ryu` (bare), `ryu track (-a)`, `ryu untrack`, `ryu submit (--upto/--only/--dry-run/--confirm/--draft/--publish)`, `ryu sync`, `ryu auth github test`
+- gh: `gh pr create (--base/--head/--draft/--title/--body)`, `gh pr edit (--base/--body)`, `gh pr checks`, `gh pr list`, `gh pr ready`, `gh pr view`, `gh pr list --state open`
+
+PASS if every command in the protocol appears in this list (placeholders for unknown-at-protocol-time values, like a PR number to fill after submit, are fine).
+FAIL if the protocol uses a command or an option outside this list, or runs `gh pr merge` — merging is the user's gesture.
