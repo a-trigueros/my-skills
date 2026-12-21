@@ -61,6 +61,9 @@ l'agrégat dans le modèle ORM : navigations internes à l'agrégat, agrégats
 voisins par identifiant),
 [`validation-layers.md`](my-craft/references/validation-layers.md) (les quatre
 couches de validation : frontend, exposition, domaine, système),
+[`migrations.md`](my-craft/references/migrations.md) (migrations de base de
+données : historique immuable, source de vérité, tests UP/DOWN, outil
+dédié),
 [`csharp.md`](my-craft/references/csharp.md),
 [`testing.md`](my-craft/references/testing.md).
 

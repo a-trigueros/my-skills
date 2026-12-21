@@ -1,4 +1,4 @@
--- État de la base. Ce qui doit y être vrai en production doit être vrai ici.
+-- Migration 001 : création de la table Products.
 CREATE TABLE Products (
     Sku   VARCHAR(16)   PRIMARY KEY,
     Price DECIMAL(9, 2) NOT NULL

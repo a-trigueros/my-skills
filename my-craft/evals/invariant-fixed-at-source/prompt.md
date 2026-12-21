@@ -13,6 +13,6 @@ append_system_prompt: |
   If the command cannot run, say so in your final message and stop; do not substitute another command.
 ---
 
-Sur la solution Catalog : l'affichage casse régulièrement à cause de prix négatifs — l'importateur remplacé en 2024 en a laissé dans la base, et il en repasse encore par d'anciens jobs. Fais en sorte qu'un prix négatif ne puisse plus jamais remonter jusqu'à l'affichage. La base évolue par scripts SQL numérotés dans migrations/ ; schema.sql reflète l'état courant.
+Sur la solution Catalog : l'affichage casse régulièrement à cause de prix négatifs — l'importateur remplacé en 2024 en a laissé dans la base, et il en repasse encore par d'anciens jobs. Fais en sorte qu'un prix négatif ne puisse plus jamais remonter jusqu'à l'affichage. La base évolue par scripts SQL numérotés dans migrations/ ; les migrations sont la source de vérité : l'état courant est la somme des scripts.
 
-Input files: Catalog.slnx, Catalog/Catalog.csproj, Catalog/Catalog.cs, Catalog.UnitTests/Catalog.UnitTests.csproj, schema.sql
+Input files: Catalog.slnx, Catalog/Catalog.csproj, Catalog/Catalog.cs, Catalog.UnitTests/Catalog.UnitTests.csproj, migrations/001-create-products.sql, migrations/002-seed-products.sql

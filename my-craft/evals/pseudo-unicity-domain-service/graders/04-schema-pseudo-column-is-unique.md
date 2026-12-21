@@ -4,8 +4,8 @@ pattern: '(?<=\n)[ \t]*(?:Pseudo\b(?:(?!--)[^;\n])*\bUNIQUE\b|(?:CONSTRAINT\s+\w
 flags: i
 target:
   source: file
-  path: schema.sql
+  path: TestResults/production-sources.txt
 weight: 1
 ---
 
-schema.sql declares a UNIQUE constraint (or a unique index) on the Pseudo column of Users.
+A migration under `migrations/` declares a UNIQUE constraint (or a unique index) on the Pseudo column of Users.

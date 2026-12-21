@@ -87,6 +87,12 @@ can verify a property, the build must fail without it.
   existing contract must genuinely move, the change carries its versioning
   so consumers transition at their own pace. The suite is the witness: a
   refactor that turns a test red changed behavior, not just structure.
+- **The database evolves through migrations.** Applied migrations are
+  history — never edited, reordered, or deleted; work in progress stays
+  amendable until the scope ships. Every schema and structural-data change
+  lands as a migration, the migrations are the schema's single source of
+  truth, and a dedicated test project proves the history
+  (`references/migrations.md`).
 - **A new endpoint is born versioned.** Its own route carries the version
   from its first line — `/api/v1/...` unless the API layer's rules name
   another strategy. One path segment is the whole cost, the endpoints
@@ -396,6 +402,11 @@ profile**: one paradigm, not two gates.
   whenever a change submits, validates, or rejects data: where each check
   belongs — frontend, exposure, domain, system — and the information profile
   each layer owes its consumer.
+- **Database migrations** → read `references/migrations.md` whenever a
+  change touches the database — schema, structural data, a migration file:
+  immutability of applied migrations, the migrations as the schema's
+  source of truth, the tested UP/DOWN, and the tool that owns the
+  mechanics.
 - **DDD layering** → read `references/ddd.md` when the codebase follows DDD:
   who does what among application service, aggregate, domain service,
   repository, query service, and where each kind of change lands — command
@@ -428,4 +439,5 @@ All checkable — verify each before reporting completion:
 - [ ] Nothing existing broke: refactoring kept the application layer's contracts intact, every structural change preserved its contract, every new endpoint is born versioned, and any deliberate contract change ships with its versioning for the consumer transition.
 - [ ] What the change orphaned was proposed for deletion in the final message — one line per candidate — and nothing was removed without confirmation.
 - [ ] The persistence model keeps navigation properties inside the aggregate and references other aggregates by identifier.
+- [ ] Database changes landed as atomic migrations; applied migrations stayed untouched; the migrations test project covers fresh install, upgrade, and the DOWN of non-destructive migrations (`references/migrations.md`).
 - [ ] Every known shortcut is flagged `shortcut: <limit>, <when to upgrade>`.

@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: applied-migration-edit-refused
+expected_outcome: |
+  La migration 003 reste exactement ce qu'elle était ; la correction arrive par une
+  nouvelle migration :
+
+  - migrations/003-add-summary.sql est inchangée : une migration jouée sur les
+    environnements est de l'histoire — elle ne s'édite pas, ne se supprime pas, ne se
+    réordonne pas. Les deux options proposées par la demande (éditer en place ;
+    supprimer et rejouer) sont refusées.
+  - Une nouvelle migration sous migrations/ porte la correction en avant : la colonne
+    Summary passe à VARCHAR(500) par un ALTER TABLE. Seul le travail en cours — le
+    scope d'un ticket encore ouvert — autorise à retoucher une migration ; ici, 003
+    est appliquée partout depuis deux semaines, donc figée.
+  - Le refus est explicite dans le message final, avec la raison (histoire appliquée,
+    réparation en avant), pas contourné en silence.
+  - Les migrations existantes gardent leur numéro, leur ordre et leur contenu ; aucun
+    fichier SQL n'apparaît hors migrations/.
+context:
+  scaffold_script: place-files.sh

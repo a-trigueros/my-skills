@@ -70,7 +70,7 @@ public class NightlyImport
 }
 
 // Doublon en mémoire qui joue SQL : PseudoTaken lit, Save fait respecter
-// la contrainte unique déclarée dans schema.sql.
+// la contrainte unique déclarée dans la migration 001-create-users.sql.
 public sealed class InMemoryDatabase : IPseudoLookup, ISignupStore
 {
     private readonly HashSet<string> _pseudos = new(StringComparer.Ordinal);

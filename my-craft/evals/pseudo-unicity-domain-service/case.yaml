@@ -12,9 +12,10 @@ expected_outcome: |
   - La forme du pseudo (trim, longueur 3–25, lettres/chiffres/tirets, pas de tiret en
     tête/queue) vit dans un value object Pseudo construit à la frontière, qui assainit
     et garantit la pertinence — pas de guards sur string éparpillées.
-  - schema.sql porte une contrainte UNIQUE sur la colonne du pseudo : dernier filet de
-    sécurité au niveau du système (un état contrôlé OK à l'instant T peut être invalide
-    au commit), même si le domaine garantit déjà la règle.
+  - Une migration porte une contrainte UNIQUE sur la colonne du pseudo — ajoutée par
+    une nouvelle migration, sans éditer 001 — : dernier filet de sécurité au niveau
+    du système (un état contrôlé OK à l'instant T peut être invalide au commit),
+    même si le domaine garantit déjà la règle.
   - Des tests SetPseudoShould énoncent chaque règle, refus dans un Fail imbriqué en
     When_<raison métier>, noms à l'actif ; build et tests verts.
 context:

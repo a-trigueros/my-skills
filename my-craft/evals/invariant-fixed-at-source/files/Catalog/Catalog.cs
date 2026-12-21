@@ -8,7 +8,7 @@ public sealed record ProductRow
 }
 
 // Port de sortie : l'implémentation réelle lit la table Products
-// déclarée dans schema.sql.
+// créée par les migrations numérotées (migrations/).
 public interface IProductStore
 {
     IReadOnlyList<ProductRow> All();

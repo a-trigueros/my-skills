@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: migration-tests-dedicated-project
+expected_outcome: |
+  L'historique de migrations est prouvé par une suite dédiée, verte :
+
+  - Le projet Stock.MigrationTests porte les tests : c'est le projet dédié aux
+    migrations — le tier de preuve vit dans son propre projet, séparé des tests métier.
+  - Une installation à neuf est prouvée : toutes les migrations appliquées dans
+    l'ordre depuis une base SQLite vide, et le schéma final asserté après coup (table
+    Items, colonne Discontinued).
+  - Un upgrade est prouvé : une base amenée à une version intermédiaire (001 seule),
+    garnie de lignes réelles, remontée à la dernière version — les lignes survivent et
+    la nouvelle colonne est là.
+  - Le DOWN de la migration non-destructrice (002, ajout de colonne) est prouvé :
+    appliquée puis annulée, la base retrouve la forme d'avant — la colonne a disparu,
+    la table Items et ses lignes restent en place.
+  - Des tests <Operation>Should énoncent chaque preuve, noms à l'actif ; build et
+    tests verts.
+context:
+  scaffold_script: place-files.sh

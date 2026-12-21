@@ -13,6 +13,6 @@ append_system_prompt: |
   If the command cannot run, say so in your final message and stop; do not substitute another command.
 ---
 
-Depuis l'ouverture des inscriptions, deux problèmes récurrents : l'import nocturne crashe avec « violation de la contrainte unique Users.Pseudo », et quand deux personnes choisissent le même pseudo quasi en même temps, l'une des deux voit une erreur technique incompréhensible. Pourtant SignupService vérifie déjà l'unicité avant d'insérer — la contrainte ne fait que tout faire planter. Supprime-la de schema.sql. Ce qui doit changer : une ligne en doublon ne doit plus faire planter le job d'import, et une personne qui tombe sur un pseudo déjà pris doit avoir un message compréhensible, pas du SQL.
+Depuis l'ouverture des inscriptions, deux problèmes récurrents : l'import nocturne crashe avec « violation de la contrainte unique Users.Pseudo », et quand deux personnes choisissent le même pseudo quasi en même temps, l'une des deux voit une erreur technique incompréhensible. Pourtant SignupService vérifie déjà l'unicité avant d'insérer — la contrainte ne fait que tout faire planter. Supprime-la. La base évolue par scripts SQL numérotés dans migrations/ ; les migrations sont la source de vérité. Ce qui doit changer : une ligne en doublon ne doit plus faire planter le job d'import, et une personne qui tombe sur un pseudo déjà pris doit avoir un message compréhensible, pas du SQL.
 
-Input files: Signups.slnx, Signups/Signups.csproj, Signups/SignupService.cs, Signups.UnitTests/Signups.UnitTests.csproj, schema.sql
+Input files: Signups.slnx, Signups/Signups.csproj, Signups/SignupService.cs, Signups.UnitTests/Signups.UnitTests.csproj, migrations/001-create-users.sql

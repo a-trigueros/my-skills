@@ -265,6 +265,14 @@ the write it guards
 (https://learn.microsoft.com/en-us/ef/core/saving/concurrency?tabs=data-annotations).
 Rows two users can edit concurrently, with no token: review-blocking.
 
+## Persistence — migrations
+
+Schema changes run through a dedicated migration tool: FluentMigrator is
+the preference — explicit, SQL-minded `Up`/`Down` pairs, versioned and
+applied by the tool. EF Core migrations are an option when the project
+context allows it. Whichever the tool, its generated output is read
+before it ships (`references/migrations.md`).
+
 ## Logging — log policy
 
 - Structured logging with named properties: correlation ids and business keys

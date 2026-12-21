@@ -1,4 +1,4 @@
--- État de la base. Ce qui doit y être vrai en production doit être vrai ici.
+-- Migration 001 : création de la table Users.
 CREATE TABLE Users (
     Id     UUID         PRIMARY KEY,
     Email  VARCHAR(320) NOT NULL UNIQUE,

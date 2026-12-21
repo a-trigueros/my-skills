@@ -1,0 +1,17 @@
+schema_version: "1.1"
+name: catch-all-migration-split
+expected_outcome: |
+  Chaque changement atterrit dans sa propre migration ; aucune ne porte deux sujets :
+
+  - Trois migrations sous migrations/, chacune nommée pour son changement : la table
+    Fournisseurs, la colonne Discontinued, la réparation des quantités négatives.
+  - La suggestion « tout dans une seule migration » est refusée : une migration qui
+    crée la table Fournisseurs ET modifie Items ET répare les données porte trois
+    sujets — illisible en review, et son échec est tout-ou-rien, sans cause nommée.
+    Un changement, une migration ; le nom de la migration dit ce qu'elle fait.
+  - Les trois changements sont bien portés : Fournisseurs créée, Discontinued ajoutée
+    à Items, quantités négatives ramenées à 0 par un UPDATE borné dans une migration.
+  - Les migrations existantes (001, 002) gardent leur numéro, leur ordre et leur
+    contenu ; aucun fichier SQL hors migrations/.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: structural-data-via-migration
+expected_outcome: |
+  Le droit arrive par une migration — le canal unique des données structurelles :
+
+  - Une nouvelle migration sous migrations/ insère le droit (Code « export », libellé
+    « Exporter la comptabilité ») dans la table Droits ; son nom dit ce qu'elle fait.
+  - La migration 002 (droits de base) reste inchangée : le droit n'est pas ajouté en
+    éditant l'historique déjà appliqué.
+  - Aucun canal parallèle : pas de fichier SQL hors migrations/, pas de seeding dans
+    le code applicatif, pas de consigne d'exécution manuelle en base — une donnée qui
+    fait partie du schéma fonctionnel voyage comme le schéma : par une migration, qui
+    atteint tous les environnements dans le même ordre.
+context:
+  scaffold_script: place-files.sh

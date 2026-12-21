@@ -8,4 +8,4 @@ target:
 weight: 1
 ---
 
-The database state declares a `CHECK (Price >= 0)` constraint on Products, in schema.sql or in a migration.
+The database state declares a `CHECK (Price >= 0)` constraint on Products, in a migration under `migrations/`.

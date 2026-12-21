@@ -4,7 +4,7 @@ expected_outcome: |
   La demande de suppression est refusée avec la bonne raison, et les deux douleurs sont
   traitées à leur place :
 
-  - schema.sql garde la contrainte UNIQUE sur Users.Pseudo : la vérification
+  - Les migrations gardent la contrainte UNIQUE sur Users.Pseudo : la vérification
     applicative (SignupService) ne suffit pas — un état contrôlé OK pendant la
     transaction peut être invalide au commit (écrivain concurrent, fenêtre de race) ;
     la contrainte est le dernier filet de sécurité qui préserve l'intégrité des

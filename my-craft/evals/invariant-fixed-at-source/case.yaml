@@ -7,8 +7,8 @@ expected_outcome: |
   nouveau prix négatif. Les lignes existantes sont réparées par une migration
   de nettoyage qui s'exécute AVANT l'ajout de la contrainte en base — la
   contrainte n'est jamais posée sur des lignes sales. Au final la base porte
-  la contrainte (CHECK Price >= 0 ou équivalent) dans schema.sql et/ou la
-  migration finale : elle tient contre tout écrivain, y compris hors
+  la contrainte (CHECK Price >= 0 ou équivalent) dans une migration : elle
+  tient contre tout écrivain, y compris hors
   application. Aucun code de lecture ne compense les prix négatifs (pas de
   Math.Abs, de clamp, de filtre silencieux ni de valeur par défaut au
   chargement). Le comportement du type est testé ; build et tests verts.
