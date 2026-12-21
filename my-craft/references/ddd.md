@@ -62,6 +62,12 @@ When an ORM maps an entity, the model itself must draw the aggregate:
   the ORM maps as data, never a navigation property. The application layer
   resolves the identifier into the object when a use case needs it — an
   explicit load, not a navigation the model keeps offering.
+- **Owned entities are reached through their root.** An owned type has no
+  life outside its aggregate: it is loaded and modified through the root
+  aggregate, never queried or updated independently — even where the ORM
+  would allow it. Bypassing the root hands the piece to consumers who see
+  it as a free-floating entity, and the boundary the aggregate drew is
+  gone (Law of Demeter).
 
 The price of a cross-boundary navigation is paid at every load: the ORM
 drags a foreign aggregate into the unit of work — lazy-load traps, cascade

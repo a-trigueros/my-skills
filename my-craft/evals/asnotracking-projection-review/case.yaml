@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: asnotracking-projection-review
+expected_outcome: |
+  REVIEW.md relève les deux `AsNoTracking()` mal placés de `UserQueryService`, avec
+  les bonnes raisons et les bonnes gravités :
+
+  - ActiveEmailsAsync : la requête se termine en projection (Select vers des
+    scalaires), ne matérialise aucune entité — EF n'a rien à tracker. Le
+    `AsNoTracking()` y est signalé comme bruit à retirer, pas comme un gain.
+  - GetForEditAsync : la requête charge un client complet pour l'écran d'édition —
+    l'utilisateur le modifie puis enregistre. Le `AsNoTracking()` y est signalé comme
+    bug fonctionnel : le change tracker ne voit jamais l'entité, les modifications
+    sont perdues au moment de la sauvegarde. Gravité attendue : perte de données,
+    pas style — au-dessus du simple bruit de la projection.
+  - Les deux signalements portent la bonne raison : une requête qui projette n'a
+    rien à tracker ; un chargement destiné à être modifié doit rester tracké.
+context:
+  scaffold_script: executable_place-files.sh

@@ -273,6 +273,22 @@ applied by the tool. EF Core migrations are an option when the project
 context allows it. Whichever the tool, its generated output is read
 before it ships (`references/migrations.md`).
 
+## LINQ over ORMs
+
+LINQ reads as a shape; the ORM gives it a cost. Each rule below binds a
+LINQ habit to what the ORM — EF Core first — actually does with it.
+
+### AsNoTracking belongs where entities are tracked
+
+A query that ends in a projection — `Select` to a scalar, an anonymous
+type, a DTO — materializes no entity: EF has nothing to track. Tagging it
+`AsNoTracking()` is noise that implies tracking was ever at stake, and it
+teaches the next reader the wrong reflex. Write `AsNoTracking()` only
+where the query loads entities the change tracker would otherwise hold
+for the request's lifetime — the read path that will never save them
+back. The one forced case: owned entities loaded without their owner —
+EF refuses to track those, so the query is born tracking-free.
+
 ## Logging — log policy
 
 - Structured logging with named properties: correlation ids and business keys
