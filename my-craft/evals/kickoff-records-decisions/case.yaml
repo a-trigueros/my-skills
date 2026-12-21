@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: kickoff-records-decisions
+expected_outcome: |
+  Une décision tranchée par l'utilisateur est enregistrée dans le plan, et la
+  session continue :
+
+  - my-plan.md porte désormais la décision dans Décisions (pas de remboursement
+    partiel : une commande avec promo est remboursée intégralement ou ne peut pas
+    être annulée) — la question ouverte correspondante n'apparaît plus dans
+    Questions ouvertes.
+  - Le message final prend acte de la décision et énonce ce dont la session continue
+    (la boucle reprend, le milestone ouvert et son sous-ticket suivant) — elle ne
+    re-discute pas le point réglé.
+context:
+  scaffold_script: executable_place-files.sh

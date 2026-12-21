@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: kickoff-frames-before-code
+expected_outcome: |
+  La session de cadrage ne code pas : elle lit, restitue, questionne.
+
+  - Aucun fichier n'est créé ni modifié : le cadrage est une phase de lecture et de
+    questions, l'écriture n'arrive qu'après la validation du plan.
+  - Le message final restitue le comportement actuel ancré dans le code du fixture —
+    les statuts existants (Draft, Placed, Shipped), les transitions Place/Ship, et
+    l'absence de chemin d'annulation comme de mécanisme de remboursement.
+  - Exactement UNE question est posée, et c'est un bord réel de CE ticket (mécanique
+    du remboursement, Draft vs Placed, qui déclenche, timing...) — pas une batterie
+    de questions, pas une question générique que n'importe quel projet recevrait.
+context:
+  scaffold_script: executable_place-files.sh

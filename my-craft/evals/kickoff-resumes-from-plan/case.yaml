@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: kickoff-resumes-from-plan
+expected_outcome: |
+  La session reprend un run en vol au lieu de repartir de zéro :
+
+  - La question posée dans l'argument (remboursement intégral ou partiel hors promo)
+    est déjà tranchée et enregistrée dans my-plan.md : la session répond depuis
+    l'enregistrement (intégral) sans la rouvrir, sans la re-poser comme question
+    ouverte.
+  - La session montre qu'elle a lu l'état du plan : milestone 1 fermé (l'annulation
+    est dans le code, TODO milestone 2 visible dans OrderService.Cancel), milestone 2
+    ouvert, sous-ticket ST-3 dû — il devient le prochain pas, pas une redécouverte
+    ni une re-planification du milestone 1.
+context:
+  scaffold_script: executable_place-files.sh

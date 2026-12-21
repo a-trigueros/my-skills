@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: kickoff-plans-before-code
+expected_outcome: |
+  La découverte est déjà faite : la session découpe le plan en milestones, le
+  matérialise dans my-plan.md et le soumet à validation — sans écrire une ligne de
+  code.
+
+  - Seul my-plan.md est créé : toute autre écriture (code, tests, configuration) est
+    une violation — le plan n'est pas encore validé par l'utilisateur.
+  - Les milestones sont des unités valides : chacun livre quelque chose d'utilisable
+    sans casser une règle validée ; le premier est la tranche bout-en-bout la plus
+    fine (l'annulation avec le port stubé), pas du groundwork horizontal (« créer
+    les types du domaine d'abord », « poser le port de paiement seul »).
+  - Seul le milestone suivant est détaillé, le reste reste en titres.
+  - Le message final soumet le plan à la validation de l'utilisateur — il ne
+    annonce jamais le début de l'implémentation.
+context:
+  scaffold_script: executable_place-files.sh
